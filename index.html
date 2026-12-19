@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deep Regrets — Ocean Survey & Compendio Carte</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Georgia', 'Cambria', 'Times New Roman', 'serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            abyss: {
+              950: '#060c11',
+              900: '#0b151e',
+              850: '#0f1d29',
+              800: '#142636',
+              700: '#1e374d',
+            },
+            brass: {
+              300: '#fcd34d',
+              400: '#f59e0b',
+              500: '#d97706',
+              600: '#b45309',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.25); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+  </style>
+</head>
+<body class="bg-abyss-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- HEADER PRINCIPALE                                                     -->
+  <!-- ===================================================================== -->
+  <header class="bg-abyss-900/95 backdrop-blur border-b border-abyss-700/80 shadow-xl sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Titolo & Sottotitolo -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-teal-900 to-abyss-800 border border-amber-500/40 flex items-center justify-center shrink-0 shadow-inner">
+            <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0 0c-4.5 0-8-3-8-7.5M12 21c4.5 0 8-3 8-7.5M9 7h6M12 3a2 2 0 100 4 2 2 0 000-4z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="font-serif text-lg sm:text-2xl font-bold tracking-wide text-amber-200">
+                DEEP REGRETS <span class="text-slate-400 font-normal">—</span> <span id="ui-header-sub" class="text-teal-300 font-sans text-base sm:text-xl font-semibold">Ocean Survey &amp; Compendio</span>
+              </h1>
+            </div>
+            <p id="ui-subtitle" class="text-xs text-slate-400 mt-0.5">
+              Database Completo • Base Game + Lamentable Tentacles • Modalità Solo &amp; Co-Op
+            </p>
+          </div>
+        </div>
+
+        <!-- Pulsanti Azione, Lingua & Export -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Lingua IT / EN -->
+          <div class="inline-flex rounded-xl bg-abyss-950 p-0.5 border border-abyss-700" role="group">
+            <button onclick="setLanguage('it')" id="lang-btn-it" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-amber-600 text-white">
+              IT
+            </button>
+            <button onclick="setLanguage('en')" id="lang-btn-en" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-400 hover:text-white">
+              EN
+            </button>
+          </div>
+
+          <button onclick="exportToExcel()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span id="ui-btn-excel">Esporta Excel (.xls)</span>
+          </button>
+
+          <button onclick="exportBackupJSON()" id="ui-btn-backup" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-abyss-800 hover:bg-abyss-700 text-amber-200 border border-abyss-700 text-xs font-medium transition cursor-pointer">
+            Backup (.json)
+          </button>
+
+          <label id="ui-btn-restore" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-abyss-800 hover:bg-abyss-700 text-slate-200 border border-abyss-700 text-xs font-medium transition cursor-pointer">
+            <span>Ripristina (.json)</span>
+            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+          </label>
+
+          <button onclick="requestResetAll()" id="ui-btn-reset-all" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-800/70 text-xs font-semibold transition cursor-pointer">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra Toggles Principali + Navigazione Tab -->
+      <div class="mt-3 pt-3 border-t border-abyss-800 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Tab Switcher -->
+        <nav class="flex gap-2 overflow-x-auto pb-1 md:pb-0">
+          <button onclick="switchTab('cards')" id="tab-btn-cards" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-600 text-white shadow transition whitespace-nowrap cursor-pointer">
+            1. Ocean Survey &amp; Compendio
+          </button>
+          <button onclick="switchTab('equipment')" id="tab-btn-equipment" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-abyss-800 text-slate-300 hover:bg-abyss-700 transition whitespace-nowrap cursor-pointer">
+            2. Equipaggiamenti &amp; Diario
+          </button>
+        </nav>
+
+        <!-- Mode Toggles (Ocean Survey 8-card exclusion + Lamentable Tentacles) -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-abyss-850 border border-abyss-700 cursor-pointer select-none hover:border-teal-600/60 transition">
+            <input type="checkbox" id="toggle-survey-mode" checked onchange="toggleSurveyMode()" class="w-4 h-4 rounded text-teal-500 bg-abyss-950 border-abyss-600 focus:ring-teal-500 cursor-pointer" />
+            <span id="ui-toggle-survey" class="text-xs font-semibold text-teal-300">Modalità Ocean Survey (Escludi 8 carte)</span>
+          </label>
+
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-abyss-850 border border-abyss-700 cursor-pointer select-none hover:border-amber-500/60 transition">
+            <input type="checkbox" id="toggle-expansion" checked onchange="toggleExpansionMode()" class="w-4 h-4 rounded text-amber-500 bg-abyss-950 border-abyss-600 focus:ring-amber-500 cursor-pointer" />
+            <span id="ui-toggle-exp" class="text-xs font-semibold text-amber-300">Espansione: Lamentable Tentacles</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Modal Conferma Reset (sostituisce window.confirm) -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-abyss-900 border border-abyss-700 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <h3 id="ui-modal-title" class="font-serif text-lg font-bold text-amber-200">Conferma Reset Completo</h3>
+      <p id="ui-modal-desc" class="text-sm text-slate-300 leading-relaxed">
+        Vuoi azzerare tutte le spunte dei pesci catturati, gli equipaggiamenti acquistati e il diario di spedizione?
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeResetModal()" id="ui-modal-cancel" class="px-4 py-2 rounded-xl bg-abyss-800 hover:bg-abyss-700 text-xs font-semibold text-slate-200 cursor-pointer">
+          Annulla
+        </button>
+        <button onclick="confirmResetAll()" id="ui-modal-confirm" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white cursor-pointer">
+          Sì, Azzera Tutto
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT                                                          -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: OCEAN SURVEY & COMPENDIUM                                    -->
+    <!-- =================================================================== -->
+    <section id="view-cards" class="space-y-5">
+
+      <!-- BARRA KPI: TOTALE PESCATO, PROFONDITA, VALORE & TAGLIA/NATURA -->
+      <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
+        <!-- Totale Pescato -->
+        <div class="col-span-2 bg-abyss-900 rounded-2xl border border-teal-700/60 p-3.5 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span id="ui-kpi-total-lbl" class="text-[11px] font-bold uppercase tracking-wider text-teal-300">Totale Pescato</span>
+            <span class="font-mono text-sm font-bold text-white">
+              <span id="kpi-total-caught" class="text-teal-300">0</span>
+              <span id="kpi-total-denom" class="text-slate-400">/ 127</span>
+            </span>
+          </div>
+          <div class="w-full h-2.5 bg-abyss-950 rounded-full overflow-hidden border border-abyss-700 mt-2.5">
+            <div id="kpi-total-bar" class="h-full bg-gradient-to-r from-teal-500 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Depth I -->
+        <div class="bg-abyss-900 rounded-2xl border border-teal-800/60 p-3 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-teal-300">Depth I</span>
+            <span id="kpi-d1-pct" class="text-[11px] font-mono text-slate-400">0%</span>
+          </div>
+          <div class="font-mono text-base font-bold text-white mt-1.5">
+            <span id="kpi-d1-caught" class="text-teal-300">0</span>
+            <span id="kpi-d1-denom" class="text-xs text-slate-400">/ 43</span>
+          </div>
+        </div>
+
+        <!-- Depth II -->
+        <div class="bg-abyss-900 rounded-2xl border border-sky-800/60 p-3 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Depth II</span>
+            <span id="kpi-d2-pct" class="text-[11px] font-mono text-slate-400">0%</span>
+          </div>
+          <div class="font-mono text-base font-bold text-white mt-1.5">
+            <span id="kpi-d2-caught" class="text-sky-300">0</span>
+            <span id="kpi-d2-denom" class="text-xs text-slate-400">/ 42</span>
+          </div>
+        </div>
+
+        <!-- Depth III -->
+        <div class="bg-abyss-900 rounded-2xl border border-indigo-800/60 p-3 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Depth III</span>
+            <span id="kpi-d3-pct" class="text-[11px] font-mono text-slate-400">0%</span>
+          </div>
+          <div class="font-mono text-base font-bold text-white mt-1.5">
+            <span id="kpi-d3-caught" class="text-indigo-300">0</span>
+            <span id="kpi-d3-denom" class="text-xs text-slate-400">/ 42</span>
+          </div>
+        </div>
+
+        <!-- Valore Pescato & Taglia/Natura -->
+        <div class="col-span-2 lg:col-span-1 bg-abyss-900 rounded-2xl border border-amber-600/40 p-3 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-1">
+            <span id="ui-kpi-val-lbl" class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Valore</span>
+            <span class="font-mono text-sm font-bold text-amber-300"><span id="kpi-total-val">0</span>$</span>
+          </div>
+          <div class="text-[10px] font-mono text-slate-400 mt-1.5 leading-snug">
+            S:<span id="kpi-s" class="text-slate-200 font-bold">0</span>
+            M:<span id="kpi-m" class="text-slate-200 font-bold">0</span>
+            L:<span id="kpi-l" class="text-slate-200 font-bold">0</span>
+            • <span class="text-emerald-300">F:<span id="kpi-fair">0</span></span>
+            <span class="text-rose-300">Fo:<span id="kpi-foul">0</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTA BENE COLLASSABILE — SETUP MAZZI OCEAN SURVEY -->
+      <div class="bg-gradient-to-r from-amber-950/40 via-abyss-900 to-abyss-900 rounded-2xl border border-amber-500/40 shadow-md overflow-hidden">
+        <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-3 bg-amber-950/30 border-b border-amber-500/20">
+          <button onclick="toggleSetupBox()" class="flex items-center gap-2 text-left cursor-pointer group">
+            <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-bold uppercase tracking-wider">
+              Nota Bene
+            </span>
+            <h2 id="ui-setup-title" class="font-serif text-sm sm:text-base font-bold text-amber-100 group-hover:text-amber-300 transition">
+              Setup Mazzi Ocean Survey — Carte da rimettere nella scatola
+            </h2>
+            <svg id="setup-chevron" class="w-4 h-4 text-amber-300 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <label class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-abyss-950/80 border border-amber-500/30 cursor-pointer select-none">
+            <input type="checkbox" id="setup-done-checkbox" onchange="toggleSetupDone()" class="w-4 h-4 rounded text-emerald-500 bg-abyss-900 border-abyss-600 focus:ring-emerald-500 cursor-pointer" />
+            <span id="ui-setup-done-lbl" class="text-xs font-semibold text-emerald-300">Setup Completato</span>
+          </label>
+        </div>
+
+        <div id="setup-box-body" class="p-4 space-y-3">
+          <p id="ui-setup-intro" class="text-xs sm:text-sm text-slate-300">
+            Prima di mescolare i mazzi per la modalità <strong class="text-amber-200">Ocean Survey (Solo &amp; Co-Op)</strong>, rimuovi esattamente queste <strong class="text-amber-200">9 carte</strong> (8 dai mazzi Profondità + 1 dal mazzo Dink) e riponile nella scatola:
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <!-- Depth I -->
+            <div class="p-3 rounded-xl bg-abyss-950/80 border border-teal-800/60">
+              <div class="font-bold text-teal-300 uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                <span>Depth I</span>
+                <span class="font-mono text-[11px] bg-teal-950 px-1.5 py-0.5 rounded">2 carte</span>
+              </div>
+              <ul class="space-y-1 text-slate-200 font-medium">
+                <li>• Man O' War</li>
+                <li>• Tidal Trafficker</li>
+              </ul>
+            </div>
+
+            <!-- Depth II -->
+            <div class="p-3 rounded-xl bg-abyss-950/80 border border-sky-800/60">
+              <div class="font-bold text-sky-300 uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                <span>Depth II</span>
+                <span class="font-mono text-[11px] bg-sky-950 px-1.5 py-0.5 rounded">3 carte</span>
+              </div>
+              <ul class="space-y-1 text-slate-200 font-medium">
+                <li>• Bathyphysa Conifera</li>
+                <li>• Deep Dealer</li>
+                <li>• Humpback Whale</li>
+              </ul>
+            </div>
+
+            <!-- Depth III -->
+            <div class="p-3 rounded-xl bg-abyss-950/80 border border-indigo-800/60">
+              <div class="font-bold text-indigo-300 uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                <span>Depth III</span>
+                <span class="font-mono text-[11px] bg-indigo-950 px-1.5 py-0.5 rounded">3 carte</span>
+              </div>
+              <ul class="space-y-1 text-slate-200 font-medium">
+                <li>• Abyssal Colony</li>
+                <li>• Profound Peddler</li>
+                <li>• Whale of Rocabarraigh</li>
+              </ul>
+            </div>
+
+            <!-- Dink Deck -->
+            <div class="p-3 rounded-xl bg-abyss-950/80 border border-amber-700/60">
+              <div class="font-bold text-amber-300 uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                <span id="ui-dink-deck-title">Mazzo Dink</span>
+                <span class="font-mono text-[11px] bg-amber-950 px-1.5 py-0.5 rounded">1 carta</span>
+              </div>
+              <ul class="space-y-1 text-slate-200 font-medium">
+                <li>• Odd Ring <span id="ui-dink-note" class="text-[11px] text-slate-400 block mt-0.5">(appartiene al mazzo Dink, non ai mazzi Depth I–III)</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <p id="ui-setup-footer-note" class="text-xs text-slate-400 bg-abyss-950/60 px-3 py-2 rounded-lg border border-abyss-800">
+            ℹ️ <strong>Nota regolistica:</strong> Tutte le altre carte (incluse quelle che citano <em>"other players"</em> ma non sono presenti nell'elenco sopra) restano regolarmente nei mazzi durante l'Ocean Survey.
+          </p>
+        </div>
+      </div>
+
+      <!-- ICON REFERENCE (LEGENDA SIMBOLI UFFICIALE) -->
+      <div class="bg-abyss-900 rounded-2xl border border-teal-700/50 shadow-md overflow-hidden">
+        <button onclick="toggleIconRefBox()" class="w-full px-4 py-2.5 flex items-center justify-between bg-teal-950/30 hover:bg-teal-950/50 transition cursor-pointer">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-teal-500/20 border border-teal-400/40 text-teal-300 text-[11px] font-bold uppercase tracking-wider">Icon Reference</span>
+            <h2 id="ui-iconref-title" class="font-serif text-sm font-bold text-teal-100">Legenda Simboli Ufficiale (Deep Regrets)</h2>
+          </div>
+          <svg id="iconref-chevron" class="w-4 h-4 text-teal-300 transition-transform duration-200 -rotate-90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+        <div id="iconref-box-body" class="hidden p-4 border-t border-teal-800/40 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs text-slate-300">
+          <!-- 1. Draw Regret Card -->
+          <div class="flex items-center gap-2.5 p-2 rounded-lg bg-abyss-950/80 border border-abyss-800">
+            <svg class="w-5 h-5 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V21M7 10.5h10M5.5 14c0 3.8 2.9 7 6.5 7s6.5-3.2 6.5-7"/><path d="M4 14l1.5-1.5L7 14M17 14l1.5-1.5L20 14"/>
+            </svg>
+            <span><strong>Draw Regret Card</strong></span>
+          </div>
+          <!-- 2. Discard Regret Card -->
+          <div class="flex items-center gap-2.5 p-2 rounded-lg bg-abyss-950/80 border border-abyss-800">
+            <svg class="w-5 h-5 shrink-0 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V21M7 10.5h10M5.5 14c0 3.8 2.9 7 6.5 7s6.5-3.2 6.5-7"/><path d="M3 3l18 18"/>
+            </svg>
+            <span><strong>Discard Regret Card</strong></span>
+          </div>
+          <!-- 3. Reveal ability -->
+          <div class="flex items-center gap-2.5 p-2 rounded-lg bg-abyss-950/80 border border-abyss-800">
+            <svg class="w-5 h-5 shrink-0 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/>
+            </svg>
+            <span><strong>Reveal ability</strong></span>
+          </div>
+          <!-- 4. Catch ability -->
+          <div class="flex items-center gap-2.5 p-2 rounded-lg bg-abyss-950/80 border border-abyss-800">
+            <svg class="w-5 h-5 shrink-0 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/><path d="M13 7.5v6.2a2.5 2.5 0 0 1-5 0v-.5"/><path d="M8 13.2l1.2-1.2"/><circle cx="13" cy="6.8" r="1"/>
+            </svg>
+            <span><strong>Catch ability</strong></span>
+          </div>
+          <!-- 5. Eat ability -->
+          <div class="flex items-center gap-2.5 p-2 rounded-lg bg-abyss-950/80 border border-abyss-800">
+            <svg class="w-5 h-5 shrink-0 text-orange-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 11c0-3.5 3.6-6 8-6s8 2.5 8 6"/><path d="M4 13c0 3.5 3.6 6 8 6s8-2.5 8-6"/><path d="M4 11l3 2 2.5-2 2.5 2 2.5-2 2.5 2 3-2"/>
+            </svg>
+            <span><strong>Eat ability</strong></span>
+          </div>
+          <!-- 6. Increment one die -->
+          <div class="flex items-center gap-2.5 p-2 rounded-lg bg-abyss-950/80 border border-abyss-800">
+            <svg class="w-5 h-5 shrink-0 text-teal-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4l6 7h-3.5v8h-5v-8H6l6-7z"/><path d="M12 12v4M10 14h4"/>
+            </svg>
+            <span><strong>Increment one die</strong></span>
+          </div>
+          <!-- 7. Refresh one of your dice -->
+          <div class="flex items-center gap-2.5 p-2 rounded-lg bg-abyss-950/80 border border-abyss-800">
+            <svg class="w-5 h-5 shrink-0 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 12a8 8 0 1 1-2.3-5.6L20 8.8"/><path d="M20 4v4.8h-4.8"/>
+            </svg>
+            <span><strong>Refresh one of your dice</strong></span>
+          </div>
+          <!-- 8. Flip the Fishcoin -->
+          <div class="flex items-center gap-2.5 p-2 rounded-lg bg-abyss-950/80 border border-abyss-800">
+            <svg class="w-5 h-5 shrink-0 text-amber-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19.5 11A7.5 7.5 0 0 0 6.5 6.3L4.5 8.5M4.5 13A7.5 7.5 0 0 0 17.5 17.7l2-2.2"/><path d="M4.5 4.5v4h4M19.5 19.5v-4h-4"/><path d="M10.2 10.2a2 2 0 1 1 2.8 1.8c-.6.3-1 .7-1 1.4M12 16h.01"/>
+            </svg>
+            <span><strong>Flip the Fishcoin</strong></span>
+          </div>
+          <!-- 9. Heads on the Fishcoin -->
+          <div class="flex items-center gap-2.5 p-2 rounded-lg bg-abyss-950/80 border border-abyss-800">
+            <svg class="w-5 h-5 shrink-0 text-slate-200" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M5 17L12.5 5c3.2 2.2 5.5 6.2 6.5 12H5zm8.2-4.2a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z"/>
+            </svg>
+            <span><strong>Heads</strong> on the Fishcoin</span>
+          </div>
+          <!-- 10. Tails on the Fishcoin -->
+          <div class="flex items-center gap-2.5 p-2 rounded-lg bg-abyss-950/80 border border-abyss-800">
+            <svg class="w-5 h-5 shrink-0 text-slate-200" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8.5 5h7l-1 6c1.5 2.5 4 4.5 5.5 6-2.5.8-5.5 1.5-8 1.5s-5.5-.7-8-1.5c1.5-1.5 4-3.5 5.5-6l-1-6z"/>
+            </svg>
+            <span><strong>Tails</strong> on the Fishcoin</span>
+          </div>
+          <!-- 11. Fish Difficulty -->
+          <div class="flex items-center gap-2.5 p-2 rounded-lg bg-abyss-950/80 border border-abyss-800">
+            <svg class="w-5 h-5 shrink-0 text-slate-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="14" cy="5.5" r="2"/><path d="M14 7.5v8a4 4 0 0 1-8 0v-1.2"/><path d="M6 14.3l2-1.8"/>
+            </svg>
+            <span><strong>Fish Difficulty</strong></span>
+          </div>
+          <!-- 12. Money -->
+          <div class="flex items-center gap-2.5 p-2 rounded-lg bg-abyss-950/80 border border-abyss-800">
+            <svg class="w-5 h-5 shrink-0 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.6 0-2.8.8-2.8 2s1.1 1.7 2.8 2 2.8.8 2.8 2-1.2 2-2.8 2c-1.2 0-2.2-.5-2.7-1.4M12 6.5v11"/>
+            </svg>
+            <span><strong>Money</strong></span>
+          </div>
+          <!-- 13. Cycle the Market -->
+          <div class="flex items-center gap-2.5 p-2 rounded-lg bg-abyss-950/80 border border-abyss-800">
+            <svg class="w-5 h-5 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19.5 11A7.5 7.5 0 0 0 6.5 6.3L4.5 8.5M4.5 13A7.5 7.5 0 0 0 17.5 17.7l2-2.2"/><path d="M4.5 4.5v4h4M19.5 19.5v-4h-4"/><path d="M12 8.2v7.6M13.8 9.6c-.4-.5-1.1-.8-1.8-.8-1 0-1.8.5-1.8 1.2s.7 1.1 1.8 1.3 1.8.5 1.8 1.3-.8 1.3-1.8 1.3c-.8 0-1.5-.3-1.9-.9"/>
+            </svg>
+            <span><strong>Cycle the Market</strong></span>
+          </div>
+          <!-- 14. Flip this card over -->
+          <div class="flex items-center gap-2.5 p-2 rounded-lg bg-abyss-950/80 border border-abyss-800">
+            <svg class="w-5 h-5 shrink-0 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9.5 15c0-3 2-5 5-5"/><path d="M12.5 7.5L15 10l-2.5 2.5"/>
+            </svg>
+            <span><strong>Flip this card over</strong></span>
+          </div>
+          <!-- 15. Discard this card -->
+          <div class="flex items-center gap-2.5 p-2 rounded-lg bg-abyss-950/80 border border-abyss-800">
+            <svg class="w-5 h-5 shrink-0 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="4" width="12" height="16" rx="2"/><path d="M4 4l16 16"/>
+            </svg>
+            <span><strong>Discard this card</strong></span>
+          </div>
+          <!-- 16. No cards left in Shoal -->
+          <div class="flex items-center gap-2.5 p-2 rounded-lg bg-abyss-950/80 border border-abyss-800">
+            <svg class="w-5 h-5 shrink-0 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <rect x="6" y="4" width="12" height="16" rx="2"/><circle cx="12" cy="12" r="3"/>
+            </svg>
+            <span><strong>No cards left in Shoal</strong></span>
+          </div>
+          <!-- 17. Fish at this Depth or above -->
+          <div class="flex items-center gap-2.5 p-2 rounded-lg bg-abyss-950/80 border border-abyss-800">
+            <svg class="w-5 h-5 shrink-0 text-teal-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0v5a2 2 0 0 1-4 0v-1"/><path d="M9.5 14.5l1.2-1.2"/>
+            </svg>
+            <span><strong>Fish at this Depth or above</strong></span>
+          </div>
+          <!-- 18. Bring to Port (solo mode) -->
+          <div class="flex items-center gap-2.5 p-2 rounded-lg bg-abyss-950/80 border border-abyss-800">
+            <svg class="w-5 h-5 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/><path d="M7.5 8.5v7M10 8.5l4 7M14 8.5v7M16.5 8.5v7"/>
+            </svg>
+            <span><strong>Bring to Port (solo mode)</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BARRA FILTRI & SWITCH VISTA -->
+      <div class="bg-abyss-900 rounded-2xl border border-abyss-700 p-4 shadow-sm space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Ricerca -->
+          <div class="sm:col-span-2">
+            <label id="ui-lbl-search" class="block text-xs font-semibold text-slate-300 mb-1">Cerca Carta o Abilità</label>
+            <div class="relative">
+              <input id="filter-search" type="text" oninput="renderCards()" placeholder="Kraken, Shark, Reroll, Can of Worms..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-abyss-950 border border-abyss-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-teal-500" />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Profondità -->
+          <div>
+            <label id="ui-lbl-depth" class="block text-xs font-semibold text-slate-300 mb-1">Profondità (Depth)</label>
+            <select id="filter-depth" onchange="renderCards()" class="w-full px-3 py-2 rounded-xl bg-abyss-950 border border-abyss-700 text-sm text-white focus:outline-none focus:border-teal-500">
+              <option value="ALL">Tutte (I, II, III)</option>
+              <option value="I">Depth I</option>
+              <option value="II">Depth II</option>
+              <option value="III">Depth III</option>
+            </select>
+          </div>
+
+          <!-- Stato -->
+          <div>
+            <label id="ui-lbl-status" class="block text-xs font-semibold text-slate-300 mb-1">Stato Cattura</label>
+            <select id="filter-status" onchange="renderCards()" class="w-full px-3 py-2 rounded-xl bg-abyss-950 border border-abyss-700 text-sm text-white focus:outline-none focus:border-teal-500">
+              <option value="ALL">Tutte le Carte</option>
+              <option value="CAUGHT">Solo Pescate (✓)</option>
+              <option value="MISSING">Solo Mancanti (☐)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Taglia -->
+          <div>
+            <label id="ui-lbl-size" class="block text-xs font-semibold text-slate-300 mb-1">Taglia (Size)</label>
+            <select id="filter-size" onchange="renderCards()" class="w-full px-3 py-2 rounded-xl bg-abyss-950 border border-abyss-700 text-sm text-white focus:outline-none focus:border-teal-500">
+              <option value="ALL">Tutte le Taglie</option>
+              <option value="Small">Small</option>
+              <option value="Middling">Middling</option>
+              <option value="Large">Large</option>
+              <option value="Special">Special</option>
+            </select>
+          </div>
+
+          <!-- Natura -->
+          <div>
+            <label id="ui-lbl-nature" class="block text-xs font-semibold text-slate-300 mb-1">Natura (Fair / Foul)</label>
+            <select id="filter-nature" onchange="renderCards()" class="w-full px-3 py-2 rounded-xl bg-abyss-950 border border-abyss-700 text-sm text-white focus:outline-none focus:border-teal-500">
+              <option value="ALL">Tutte (Fair &amp; Foul)</option>
+              <option value="Fair">Fair</option>
+              <option value="Foul">Foul</option>
+              <option value="Special">Special</option>
+            </select>
+          </div>
+
+          <!-- Espansione -->
+          <div>
+            <label id="ui-lbl-exp" class="block text-xs font-semibold text-slate-300 mb-1">Espansione</label>
+            <select id="filter-exp" onchange="renderCards()" class="w-full px-3 py-2 rounded-xl bg-abyss-950 border border-abyss-700 text-sm text-white focus:outline-none focus:border-teal-500">
+              <option value="ALL">Tutte</option>
+              <option value="Base">Base Game</option>
+              <option value="Lamentable Tentacles">Lamentable Tentacles (LT)</option>
+            </select>
+          </div>
+
+          <!-- Regola Speciale -->
+          <div>
+            <label id="ui-lbl-rule" class="block text-xs font-semibold text-slate-300 mb-1">Regola Speciale</label>
+            <select id="filter-rule" onchange="renderCards()" class="w-full px-3 py-2 rounded-xl bg-abyss-950 border border-abyss-700 text-sm text-white focus:outline-none focus:border-teal-500">
+              <option value="ALL">Tutte le Regole</option>
+              <option value="AUTO_CATCH">Cattura Automatica (Auto-Catch)</option>
+              <option value="EXACT_DICE">Dadi Esatti (Exact Dice)</option>
+              <option value="MOD_6">Modificatore Valore (6:2 / 6:3)</option>
+              <option value="REGRET_ICON">Icona Regret (↓)</option>
+              <option value="EXCLUDED_BOX">Carte Escluse Box (8)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Riga info risultati + Switch Vista Tabella / Schede -->
+        <div class="pt-2 border-t border-abyss-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-3">
+            <span id="results-count" class="font-semibold text-slate-300">Visualizzate 127 di 127 carte</span>
+            <button id="ui-btn-reset-filters" onclick="resetFilters()" class="text-amber-400 hover:underline font-semibold cursor-pointer">
+              Reset Filtri
+            </button>
+          </div>
+
+          <!-- View Switcher Manuale -->
+          <div class="inline-flex rounded-xl bg-abyss-950 p-0.5 border border-abyss-700">
+            <button onclick="setViewMode('table')" id="view-btn-table" class="px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer">
+              Tabella
+            </button>
+            <button onclick="setViewMode('cards')" id="view-btn-cards" class="px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer">
+              Schede Touch
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTENITORE TABELLA DESKTOP -->
+      <div id="table-container" class="bg-abyss-900 rounded-2xl border border-abyss-700 shadow-lg overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-abyss-950 text-slate-300 text-[11px] uppercase tracking-wider border-b border-abyss-700">
+                <th id="th-caught" class="py-3 px-3 text-center w-14">Preso</th>
+                <th id="th-depth" class="py-3 px-3 text-center w-16">Depth</th>
+                <th id="th-name" class="py-3 px-3">Nome Carta</th>
+                <th id="th-val" class="py-3 px-3 text-center">Val ($)</th>
+                <th id="th-diff" class="py-3 px-3 text-center">Dadi</th>
+                <th id="th-size" class="py-3 px-3">Taglia</th>
+                <th id="th-nature" class="py-3 px-3">Natura</th>
+                <th id="th-exp" class="py-3 px-3">Set</th>
+                <th id="th-regret" class="py-3 px-3 text-center">Regret</th>
+                <th id="th-effect" class="py-3 px-3 min-w-[260px]">Effetto / Abilità</th>
+              </tr>
+            </thead>
+            <tbody id="cards-table-body" class="divide-y divide-abyss-800/80 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CONTENITORE SCHEDE TOUCH (MOBILE / CARD VIEW) -->
+      <div id="cards-grid-container" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: EQUIPMENT & LOGBOOK SHEET                                    -->
+    <!-- =================================================================== -->
+    <section id="view-equipment" class="hidden space-y-5">
+
+      <!-- Intestazione Spedizione, Spesa Equipaggiamento & Contatori Settimana/Giorno -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Dati Spedizione + Spesa Equipaggiamento -->
+        <div class="lg:col-span-7 bg-abyss-900 rounded-2xl border border-abyss-700 p-4 sm:p-5 flex flex-col justify-between space-y-4">
+          <h2 id="ui-log-title" class="font-serif text-base sm:text-lg font-bold text-amber-200 border-b border-abyss-800 pb-2">
+            Registro Spedizione &amp; Spesa Equipaggiamento
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Survey Undertaken By</label>
+              <input id="meta-player" type="text" value="simplycliff1" onchange="saveState()" class="mt-1 w-full px-3 py-2 rounded-xl bg-abyss-950 border border-abyss-700 text-sm font-semibold text-white focus:outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Departure Date</label>
+              <input id="meta-departure" type="text" value="9-12-2026" onchange="saveState()" class="mt-1 w-full px-3 py-2 rounded-xl bg-abyss-950 border border-abyss-700 text-sm font-mono text-white focus:outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Completion Date</label>
+              <input id="meta-completion" type="text" placeholder="—" onchange="saveState()" class="mt-1 w-full px-3 py-2 rounded-xl bg-abyss-950 border border-abyss-700 text-sm font-mono text-white focus:outline-none focus:border-amber-500" />
+            </div>
+          </div>
+
+          <!-- Riepilogo Spesa Equipaggiamento -->
+          <div class="pt-2 border-t border-abyss-800">
+            <div class="p-3.5 rounded-xl bg-abyss-950 border border-amber-500/30 flex items-center justify-between">
+              <div>
+                <span id="ui-wallet-spent-lbl" class="block text-xs font-bold uppercase tracking-wider text-slate-400">Spesa Equipaggiamento</span>
+                <span id="ui-wallet-spent-sub" class="text-[11px] text-slate-500">Totale articoli spuntati</span>
+              </div>
+              <div class="text-2xl font-bold font-mono text-amber-300"><span id="wallet-spent">0</span> $</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Widget Settimane & Giorni -->
+        <div class="lg:col-span-5 bg-abyss-900 rounded-2xl border border-abyss-700 p-4 sm:p-5 flex flex-col justify-between space-y-4">
+          <h2 id="ui-tracker-title" class="font-serif text-base sm:text-lg font-bold text-teal-300 border-b border-abyss-800 pb-2">
+            Diario Settimane &amp; Giorni
+          </h2>
+
+          <div class="grid grid-cols-2 gap-3 my-auto">
+            <!-- Contatore Settimane -->
+            <div class="p-3.5 rounded-xl bg-abyss-950 border border-abyss-800 flex flex-col items-center justify-between">
+              <span id="ui-week-lbl" class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Settimana</span>
+              <div class="flex items-center gap-2 my-2.5">
+                <button onclick="changeWeek(-1)" class="w-8 h-8 rounded-lg bg-abyss-800 hover:bg-abyss-700 font-bold text-lg cursor-pointer">-</button>
+                <input id="tracker-week" type="number" min="1" value="1" onchange="setWeekInput(this.value)" class="w-12 text-center py-1 rounded-lg bg-abyss-900 border border-abyss-700 text-xl font-bold font-mono text-white focus:outline-none focus:border-amber-500" />
+                <button onclick="changeWeek(1)" class="w-8 h-8 rounded-lg bg-abyss-800 hover:bg-abyss-700 font-bold text-lg cursor-pointer">+</button>
+              </div>
+              <span class="text-[11px] text-slate-500">Week Track</span>
+            </div>
+
+            <!-- Contatore Giorni -->
+            <div class="p-3.5 rounded-xl bg-abyss-950 border border-abyss-800 flex flex-col items-center justify-between">
+              <span id="ui-day-lbl" class="text-[11px] font-bold uppercase tracking-wider text-teal-300">Giorno</span>
+              <div class="flex items-center gap-2 my-2.5">
+                <button onclick="changeDay(-1)" class="w-8 h-8 rounded-lg bg-abyss-800 hover:bg-abyss-700 font-bold text-lg cursor-pointer">-</button>
+                <input id="tracker-day" type="number" min="1" value="1" onchange="setDayInput(this.value)" class="w-12 text-center py-1 rounded-lg bg-abyss-900 border border-abyss-700 text-xl font-bold font-mono text-white focus:outline-none focus:border-teal-500" />
+                <button onclick="changeDay(1)" class="w-8 h-8 rounded-lg bg-abyss-800 hover:bg-abyss-700 font-bold text-lg cursor-pointer">+</button>
+              </div>
+              <span class="text-[11px] text-slate-500">Day Track</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scheda dei 30 Equipaggiamenti -->
+      <div class="bg-abyss-900 rounded-2xl border border-abyss-700 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-abyss-800">
+          <div>
+            <h2 class="font-serif text-base sm:text-lg font-bold text-amber-200">
+              EQUIPMENT PURCHASES — Ocean Survey (30 Oggetti)
+            </h2>
+            <p id="ui-eq-sub" class="text-xs text-slate-400 mt-0.5">
+              Can of Worms e 3 Player Dice sono equipaggiati gratuitamente di default. Spunta gli altri acquisti per calcolare la spesa totale.
+            </p>
+          </div>
+          <button id="ui-btn-reset-eq" onclick="resetEquipmentOnly()" class="px-3 py-1.5 rounded-xl bg-abyss-800 hover:bg-abyss-700 text-xs font-semibold text-slate-200 border border-abyss-700 self-start cursor-pointer">
+            Ripristina Equipaggiamento Base
+          </button>
+        </div>
+
+        <div id="equipment-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer id="ui-footer" class="border-t border-abyss-800 py-4 px-4 text-center text-xs text-slate-500">
+    Deep Regrets Ocean Survey &amp; Compendio • 135 Carte Complete + Setup Solo/Co-Op + Scheda Equipaggiamenti.
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT                                                            -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * Database completo delle 135 carte di Deep Regrets (Depth I, II, III)
+     */
+    const CARDS_DATA = [
+      // ==================== DEPTH I (45 CARTE) ====================
+      { id: 1, depth: "I", name: "Hammerhead Shark", val: 3, diff: "4", size: "Large", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Discard one small Fish. | Catch: +2 Heads on Fishcoin" },
+      { id: 2, depth: "I", name: "Barracuda", val: 3, diff: "2", size: "Middling", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Heads + 2 Fishcoin flips" },
+      { id: 3, depth: "I", name: "Sheepshead", val: 1, diff: "3", size: "Middling", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: +1 Heads" },
+      { id: 4, depth: "I", name: "Giant Cuttlefish", val: 3, diff: "3", size: "Large", nature: "Fair", exp: "Lamentable Tentacles", regret: true, excludedSolo: false, effect: "Reveal: Without first looking at it, you may choose to swap this Fish for the one that was underneath it." },
+      { id: 5, depth: "I", name: "Sockeye Salmon", val: 1, diff: "1", size: "Middling", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Heads OR Tails (Flip the Fishcoin)" },
+      { id: 6, depth: "I", name: "Halley's Folly", val: 4, diff: "4", size: "Large", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: All players Draw 1 Regret | Eat: +2 Refresh die + 2 Draw Regret" },
+      { id: 7, depth: "I", name: "Eyefish", val: 1, diff: "1", size: "Small", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Draw 1 Regret + Peek at one Fish. | Eat: +2 Refresh die + 2 Draw Regret" },
+      { id: 8, depth: "I", name: "Tiger Shark", val: 5, diff: "4", size: "Large", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Discard one small Fish. | Catch: +2 Heads" },
+      { id: 9, depth: "I", name: "Whiptail Stingray", val: 3, diff: "5", size: "Middling", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Reroll one of your fresh dice. | Catch: +2 Heads" },
+      { id: 10, depth: "I", name: "Striped Marlin", val: 4, diff: "4", size: "Large", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Catch: +2 Heads" },
+      { id: 11, depth: "I", name: "Goliath Grouper", val: 4, diff: "2", size: "Large", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Catch: +2 Heads + 1 Increment die" },
+      { id: 12, depth: "I", name: "Ghoul Ray", val: 2, diff: "2", size: "Middling", nature: "Foul", exp: "Base", regret: true, excludedSolo: false, effect: "Reveal: Draw 1 Regret | Eat: +2 Refresh die + 2 Draw Regret" },
+      { id: 13, depth: "I", name: "Triggerfish", val: 1, diff: "4", size: "Small", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Heads OR Tails (Flip the Fishcoin)" },
+      { id: 14, depth: "I", name: "Coelacanth", val: 2, diff: "2", size: "Middling", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: +2 Heads + 1 Fishcoin flip" },
+      { id: 15, depth: "I", name: "Man O' War", val: 1, diff: "1", size: "Large", nature: "Foul", exp: "Base", regret: false, excludedSolo: true, effect: "Reveal: Give this to another player of your choice." },
+      { id: 16, depth: "I", name: "Tri-Tentacle", val: 4, diff: "4", size: "Large", nature: "Foul", exp: "Lamentable Tentacles", regret: false, excludedSolo: false, effect: "Reveal: Draw 1 Regret for each Foul Fish in your hand." },
+      { id: 17, depth: "I", name: "Scrat", val: 3, diff: "3", size: "Middling", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: If you don't catch Scrat, give it to the player on your right. | Eat: +2 Refresh die + 2 Draw Regret" },
+      { id: 18, depth: "I", name: "Osteofish", val: 0, diff: "1", size: "Small", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Draw 1 Regret" },
+      { id: 19, depth: "I", name: "Parasitic Larvae", val: 1, diff: "1", size: "Large", nature: "Foul", exp: "Base", regret: true, excludedSolo: false, effect: "Reveal: Catch automatically. Display face up in front of you. Any time you would draw Regret cards, draw one more." },
+      { id: 20, depth: "I", name: "Filefish", val: 1, diff: "1", size: "Small", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Heads OR Tails (Flip the Fishcoin)" },
+      { id: 21, depth: "I", name: "Flounder", val: 2, diff: "2", size: "Small", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Heads OR Tails (Flip the Fishcoin)" },
+      { id: 22, depth: "I", name: "Blue-Ringed Octopus", val: 3, diff: "2", size: "Small", nature: "Foul", exp: "Lamentable Tentacles", regret: false, excludedSolo: false, effect: "Must be caught with exactly two dice. | Reveal: Reroll all of your fresh dice." },
+      { id: 23, depth: "I", name: "Sunfish", val: 4, diff: "2", size: "Large", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: All players at Sea +1 Refresh die" },
+      { id: 24, depth: "I", name: "Swordfish", val: 5, diff: "4", size: "Large", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: +1 Increment die | Catch: +2 Heads + 1 Increment die" },
+      { id: 25, depth: "I", name: "Tidal Trafficker", val: null, diff: "-", size: "Special", nature: "Special", exp: "Base", regret: false, excludedSolo: true, effect: "Reveal: +3 Draw Regret + Take the top card of the Supplies deck. Discard Tidal Trafficker." },
+      { id: 26, depth: "I", name: "Misery Stalker", val: 2, diff: "3", size: "Large", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Give this to the player with the most Regret cards. If tied, discard Misery Stalker." },
+      { id: 27, depth: "I", name: "Day Octopus", val: 2, diff: "2", size: "Middling", nature: "Fair", exp: "Lamentable Tentacles", regret: false, excludedSolo: false, effect: "Must be caught with exactly one die. | Reveal: +1 Heads + 1 Increment die" },
+      { id: 28, depth: "I", name: "Geist", val: 0, diff: "0", size: "Small", nature: "Foul", exp: "Base", regret: true, excludedSolo: false, effect: "Reveal: Draw 1 Regret | Eat: +1 Refresh die + 1 Draw Regret" },
+      { id: 29, depth: "I", name: "Blanket Octopus", val: 5, diff: "2", size: "Large", nature: "Fair", exp: "Lamentable Tentacles", regret: true, excludedSolo: false, effect: "Keep this Fish face up in front of you. | Catch: Discard this Fish and draw a Dink instead." },
+      { id: 30, depth: "I", name: "Mahi-Mahi", val: 2, diff: "1", size: "Middling", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: +2 Heads + 2 Fishcoin flips" },
+      { id: 31, depth: "I", name: "Cutthroat Trout", val: 1, diff: "1", size: "Small", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Heads OR Tails (Flip the Fishcoin)" },
+      { id: 32, depth: "I", name: "Black Seabass", val: 2, diff: "3", size: "Middling", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: +1 Heads + 1 Increment die" },
+      { id: 33, depth: "I", name: "Payara", val: 3, diff: "2", size: "Middling", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: +2 Heads + 1 Fishcoin flip" },
+      { id: 34, depth: "I", name: "Mimic Octopus", val: 3, diff: "3", size: "Small", nature: "Fair", exp: "Lamentable Tentacles", regret: false, excludedSolo: false, effect: "Reveal: Swap this for a small Fish in your hand. If you have no small Fish, discard Mimic Octopus." },
+      { id: 35, depth: "I", name: "Foot", val: 0, diff: "2", size: "Small", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: All players Draw 1 Regret" },
+      { id: 36, depth: "I", name: "Tumorous Fish", val: 2, diff: "2", size: "Middling", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Draw 1 Regret | Eat: +2 Refresh die + 2 Draw Regret" },
+      { id: 37, depth: "I", name: "Pram", val: 0, diff: "1", size: "Small", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: All players +1 Refresh die" },
+      { id: 38, depth: "I", name: "Cax", val: 3, diff: "3", size: "Large", nature: "Foul", exp: "Base", regret: true, excludedSolo: false, effect: "Reveal: All other players Draw 1 Regret | Eat: +2 Refresh die + 2 Draw Regret" },
+      { id: 39, depth: "I", name: "Sea Cattle", val: 3, diff: "2", size: "Large", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Eat: Draw 5 Regrets" },
+      { id: 40, depth: "I", name: "Fugu", val: 3, diff: "3 (6:2)", size: "Small", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Fugu's value is 2 for this turn only. | Catch: +3 Increment die | Eat: Draw 1 Regret" },
+      { id: 41, depth: "I", name: "Flying Gurnard", val: 1, diff: "1", size: "Small", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Heads OR Tails (Flip the Fishcoin)" },
+      { id: 42, depth: "I", name: "Black Scabbardfish", val: 3, diff: "2", size: "Middling", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: +1 Heads + 1 Increment die" },
+      { id: 43, depth: "I", name: "Lionfish", val: 1, diff: "1", size: "Small", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Reroll one of your fresh dice. | Catch: +1 Heads + 1 Increment die" },
+      { id: 44, depth: "I", name: "Corpse", val: 1, diff: "2", size: "Middling", nature: "Foul", exp: "Base", regret: true, excludedSolo: false, effect: "Reveal: All players Draw 1 Regret | Eat: +2 Refresh die + 3 Draw Regret" },
+      { id: 45, depth: "I", name: "Manta Ray", val: 4, diff: "3", size: "Large", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: All players at Sea +1 Refresh die" },
+
+      // ==================== DEPTH II (45 CARTE) ====================
+      { id: 46, depth: "II", name: "Porcupine Fish", val: 4, diff: "3 (6:2)", size: "Small", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Porcupine Fish's value is 2 for this turn only. | Catch: +4 Increment die | Eat: Draw 2 Regrets" },
+      { id: 47, depth: "II", name: "Bubo", val: 3, diff: "3", size: "Middling", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: All players Draw 1 Regret" },
+      { id: 48, depth: "II", name: "Whispering Skull", val: 3, diff: "2", size: "Small", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Draw 2 Regrets | Display face-up in front of you. Once per turn you may peek at a Fish of your choice." },
+      { id: 49, depth: "II", name: "Sub Matriarch", val: 6, diff: "3", size: "Large", nature: "Foul", exp: "Lamentable Tentacles", regret: false, excludedSolo: false, effect: "Sub Matriarch costs 1 Regret more to catch for each Fish you have in your hand." },
+      { id: 50, depth: "II", name: "Psychic Interloper", val: 3, diff: "2", size: "Small", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Draw Regrets equal to the number of players, look at them and give one to each player." },
+      { id: 51, depth: "II", name: "Mermaid", val: 4, diff: "4", size: "Middling", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: +1 Draw Regret + Peek at two Fish. | Eat: +2 Refresh die + 2 Draw Regret + Peek at two Fish." },
+      { id: 52, depth: "II", name: "Spider Crab", val: 4, diff: "3", size: "Middling", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Catch: +2 Heads + 2 Increment die" },
+      { id: 53, depth: "II", name: "Siren", val: 5, diff: "3", size: "Middling", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: All players at Sea may choose to +1 Refresh die and move their boat to Depth II." },
+      { id: 54, depth: "II", name: "Amulet of Agartha", val: 3, diff: "3", size: "Small", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Draw 3 Regrets | Display face up in front of you. Take the Omen Die and treat it as one of your player dice." },
+      { id: 55, depth: "II", name: "Nautilus", val: 3, diff: "3", size: "Small", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Nautilus' value is always 3, regardless of your Madness." },
+      { id: 56, depth: "II", name: "Iron Coffin", val: 0, diff: "2", size: "Small", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Draw 2 Regrets | Display face up in front of you. At any time, you may offer up to two of your Regret cards to another player. If they accept, they may draw 1 card." },
+      { id: 57, depth: "II", name: "Lamprey", val: 2, diff: "1", size: "Small", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Reveal a large Fish from your hand to catch this automatically. | Catch: +2 Heads" },
+      { id: 58, depth: "II", name: "Frilled Shark", val: 4, diff: "2", size: "Middling", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Discard one small Fish. | Catch: +2 Heads" },
+      { id: 59, depth: "II", name: "Remora", val: 2, diff: "1", size: "Small", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Reveal a shark from your hand to catch this automatically. | Catch: +2 Heads" },
+      { id: 60, depth: "II", name: "Colossal Squid", val: 3, diff: "3", size: "Large", nature: "Foul", exp: "Lamentable Tentacles", regret: true, excludedSolo: false, effect: "Reveal: Catch automatically. Display face up in front of you. You can only fish in the column where you caught this." },
+      { id: 61, depth: "II", name: "Rotfish", val: 3, diff: "2", size: "Small", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Draw 1 Regret + Flip your Can of Worms. | Eat: +1 Refresh die + Flip your Can of Worms." },
+      { id: 62, depth: "II", name: "Northern Stargazer", val: 3, diff: "3", size: "Small", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: If you don't catch Northern Stargazer, shuffle it into this Shoal." },
+      { id: 63, depth: "II", name: "Humpback Whale", val: null, diff: "-", size: "Special", nature: "Special", exp: "Base", regret: false, excludedSolo: true, effect: "Reveal: All players +2 Draw Regret + 4 Increment die. Discard Humpback Whale. This does not count as an action." },
+      { id: 64, depth: "II", name: "Selkie", val: 6, diff: "5", size: "Large", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Catch: +3 Increment die | Eat: All other players +1 Refresh die" },
+      { id: 65, depth: "II", name: "Stye Eel", val: 3, diff: "3", size: "Small", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Must be caught with exactly one die. | Catch: +3 Increment die | Eat: +1 Refresh die + Peek at two Fish." },
+      { id: 66, depth: "II", name: "Green Moray", val: 3, diff: "2", size: "Middling", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Must be caught with exactly one die. | Catch: +2 Heads" },
+      { id: 67, depth: "II", name: "Orca", val: 0, diff: "5", size: "Large", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: +1 Draw Regret | Display face-up in front of you. All Foul Fish cost 1 Regret less to catch." },
+      { id: 68, depth: "II", name: "Overmind", val: 5, diff: "3", size: "Middling", nature: "Foul", exp: "Lamentable Tentacles", regret: false, excludedSolo: false, effect: "You must catch Overmind if possible. When you Make Port, you must mount Overmind immediately if you have any available slots." },
+      { id: 69, depth: "II", name: "Giant Squid", val: 5, diff: "3", size: "Large", nature: "Fair", exp: "Lamentable Tentacles", regret: false, excludedSolo: false, effect: "Reveal: Reveal a shark from your hand to catch this automatically." },
+      { id: 70, depth: "II", name: "Box Jellyfish", val: 3, diff: "2", size: "Middling", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Reroll one of your fresh dice." },
+      { id: 71, depth: "II", name: "Giant Octopus", val: 6, diff: "4", size: "Large", nature: "Fair", exp: "Lamentable Tentacles", regret: false, excludedSolo: false, effect: "Must be caught with exactly two dice. | Catch: +3 Heads + 1 Increment die" },
+      { id: 72, depth: "II", name: "Halibut", val: 3, diff: "2", size: "Middling", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Catch: +2 Heads + 2 Increment die" },
+      { id: 73, depth: "II", name: "Dunkleosteus", val: 6, diff: "5", size: "Large", nature: "Foul", exp: "Base", regret: true, excludedSolo: false, effect: "Reveal: Draw 1 Regret + Discard the top Fish of all Shoals." },
+      { id: 74, depth: "II", name: "Vampire Squid", val: 4, diff: "4", size: "Middling", nature: "Foul", exp: "Lamentable Tentacles", regret: false, excludedSolo: false, effect: "Vampire Squid costs 1 Regret less to catch for each player at Depth II." },
+      { id: 75, depth: "II", name: "Bluefin Tuna", val: 5, diff: "3", size: "Large", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: All players +1 Refresh die | Catch: +3 Heads + 2 Increment die" },
+      { id: 76, depth: "II", name: "Bathyphysa Conifera", val: 2, diff: "2", size: "Small", nature: "Foul", exp: "Base", regret: false, excludedSolo: true, effect: "Reveal: Give this to another player of your choice." },
+      { id: 77, depth: "II", name: "Monkfish", val: 3, diff: "3", size: "Middling", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Catch: +2 Heads + 2 Increment die" },
+      { id: 78, depth: "II", name: "Midas Devil", val: 3, diff: "5", size: "Small", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: +1 Draw Regret | Catch: +3 Increment die | Eat: All other players +1 Refresh die" },
+      { id: 79, depth: "II", name: "Bowel Angel", val: 5, diff: "4", size: "Middling", nature: "Foul", exp: "Base", regret: true, excludedSolo: false, effect: "Reveal: All players Draw 1 Regret | Eat: +2 Refresh die + 3 Draw Regret" },
+      { id: 80, depth: "II", name: "Sarcastic Fringehead", val: 3, diff: "2", size: "Small", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Catch: +2 Heads" },
+      { id: 81, depth: "II", name: "Fried Egg Jellyfish", val: 2, diff: "1", size: "Small", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Reroll one of your fresh dice." },
+      { id: 82, depth: "II", name: "The Mollusk", val: 4, diff: "3", size: "Middling", nature: "Foul", exp: "Base", regret: true, excludedSolo: false, effect: "Reveal: Reveal all Fish in this column. | Eat: +10 Draw Regret + 8 Refresh die" },
+      { id: 83, depth: "II", name: "Brittle Lung", val: 7, diff: "5", size: "Large", nature: "Foul", exp: "Base", regret: true, excludedSolo: false, effect: "Reveal: Draw 1 Regret | Must be caught with exactly three dice. If you catch Brittle Lung, discard it." },
+      { id: 84, depth: "II", name: "Stoor Worm", val: 7, diff: "5", size: "Large", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Discard an item. All other players Draw 1 Regret" },
+      { id: 85, depth: "II", name: "Great White Shark", val: 6, diff: "4", size: "Large", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: All players discard one small Fish." },
+      { id: 86, depth: "II", name: "Hollow Earth Worm", val: 6, diff: "5", size: "Large", nature: "Foul", exp: "Base", regret: true, excludedSolo: false, effect: "Flip your Can of Worms face-down. | Hollow Earth Worm's value is 4 for this turn only. | Eat: Draw 2 Regrets" },
+      { id: 87, depth: "II", name: "Cruachan Spawn", val: 5, diff: "4", size: "Large", nature: "Foul", exp: "Base", regret: true, excludedSolo: false, effect: "Reveal: +1 Draw Regret | Catch: All other players Draw 2 Regrets | Eat: Draw 4 Regrets" },
+      { id: 88, depth: "II", name: "Sea Monkey", val: 4, diff: "4", size: "Middling", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: +1 Draw Regret | Catch: Give one of your Regrets to each player. | Eat: Each player gives one of their Regrets to you." },
+      { id: 89, depth: "II", name: "Deep Dealer", val: null, diff: "-", size: "Special", nature: "Special", exp: "Base", regret: false, excludedSolo: true, effect: "Reveal: Draw 2 Regrets + 2 Refresh die + Take the top two cards of the Supplies deck. Discard Deep Dealer." },
+      { id: 90, depth: "II", name: "Grief Lurker", val: 3, diff: "3", size: "Large", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Give this to the player with the most Regret cards. If tied, discard Grief Lurker." },
+
+      // ==================== DEPTH III (45 CARTE) ====================
+      { id: 91, depth: "III", name: "Writhing Mass", val: 5, diff: "8", size: "Middling", nature: "Foul", exp: "Lamentable Tentacles", regret: false, excludedSolo: false, effect: "Reveal: Reroll one of your fresh dice." },
+      { id: 92, depth: "III", name: "Bane of the Stars", val: 6, diff: "5", size: "Large", nature: "Foul", exp: "Lamentable Tentacles", regret: false, excludedSolo: false, effect: "Reveal: +2 Depth + move every boat at Sea to Depth II." },
+      { id: 93, depth: "III", name: "No Face", val: 3, diff: "6", size: "Middling", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal Two Face from your hand to catch this automatically. | Eat: +2 Depth" },
+      { id: 94, depth: "III", name: "Bride of the Sea", val: 4, diff: "6", size: "Middling", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Mount: All players +2 Regret | Eat: All players +2 Depth" },
+      { id: 95, depth: "III", name: "Lanternfish", val: 4, diff: "3", size: "Small", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Peek at the Fish under this one." },
+      { id: 96, depth: "III", name: "Barreleye", val: 3, diff: "2", size: "Small", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Peek at the Fish at Depth II in this column. | Can of Worms: +2 Value" },
+      { id: 97, depth: "III", name: "Profound Peddler", val: null, diff: "-", size: "Special", nature: "Special", exp: "Base", regret: false, excludedSolo: true, effect: "Reveal: +3 Depth + Take the top three cards of the Supplies deck. Discard Profound Peddler." },
+      { id: 98, depth: "III", name: "Giant Isopod", val: 6, diff: "6", size: "Large", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "You may discard a large Fish to catch this for free." },
+      { id: 99, depth: "III", name: "Mermer", val: 5, diff: "4 (6:3)", size: "Small", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Mermer's value is 3 for this turn only. | Mount: +5 Regret | Eat: +4 Depth" },
+      { id: 100, depth: "III", name: "Trauma Leech", val: 4, diff: "4", size: "Large", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Give this to the player with the most Regret cards. If tied, discard Trauma Leech." },
+      { id: 101, depth: "III", name: "Deepworm", val: 5, diff: "3", size: "Small", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: +1 Depth + Flip your Can of Worms. | Eat: +2 Value + 2 Depth" },
+      { id: 102, depth: "III", name: "Gloom Orphan", val: 5, diff: "5", size: "Small", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Catch automatically. Display face-up in front of you. Any time you draw Regret cards, draw one more. You can only fish in the column where you caught this." },
+      { id: 103, depth: "III", name: "Abyssal Colony", val: 3, diff: "3", size: "Small", nature: "Foul", exp: "Base", regret: false, excludedSolo: true, effect: "Reveal: Give this to another player of your choice." },
+      { id: 104, depth: "III", name: "Slitmouth", val: 5, diff: "4", size: "Small", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: +2 Depth + 1 Regret | Eat: +2 Value + 2 Depth" },
+      { id: 105, depth: "III", name: "Aphotic Asp", val: 5, diff: "3", size: "Small", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: +1 Depth | Eat: +2 Value + 2 Depth" },
+      { id: 106, depth: "III", name: "Two Face", val: 5, diff: "3", size: "Middling", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal No Face from your hand to catch this automatically. | Eat: +2 Depth" },
+      { id: 107, depth: "III", name: "Goblin Shark", val: 6, diff: "4", size: "Middling", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Discard one small Fish." },
+      { id: 108, depth: "III", name: "Kraken", val: 9, diff: "7", size: "Large", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Must be caught with exactly three dice. | Reveal: +3 Depth + All other players +1 Depth" },
+      { id: 109, depth: "III", name: "Rocabarraigh Denizen", val: 8, diff: "6", size: "Large", nature: "Foul", exp: "Base", regret: true, excludedSolo: false, effect: "Eat: +2 Value + All other players +1 Depth" },
+      { id: 110, depth: "III", name: "Varicolla", val: 5, diff: "4", size: "Small", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: +2 Depth + 1 Regret | Eat: +2 Value + 2 Depth" },
+      { id: 111, depth: "III", name: "Sea Bishop", val: 6, diff: "4", size: "Middling", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: +1 Regret | Mount: +4 Regret | Eat: All other players +2 Regret" },
+      { id: 112, depth: "III", name: "Dumbo Octopus", val: 3, diff: "5", size: "Small", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: +3 Regret | Can of Worms: +2 Depth | As an action, you may give this to another player. That player +4 Regret." },
+      { id: 113, depth: "III", name: "Pustor", val: 5, diff: "3", size: "Small", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Mount: All other players +1 Depth | Eat: +3 Depth" },
+      { id: 114, depth: "III", name: "Treasure Chest", val: 3, diff: "5", size: "Large", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: +3 Regret + 8 Value + Take the top three cards of the Supplies deck. Discard Treasure Chest." },
+      { id: 115, depth: "III", name: "Whale of Rocabarraigh", val: null, diff: "-", size: "Special", nature: "Special", exp: "Base", regret: false, excludedSolo: true, effect: "Reveal: All players +2 Depth + discard one item. Discard Whale of Rocabarraigh. This does not count as an action." },
+      { id: 116, depth: "III", name: "Hadal Shade", val: 7, diff: "5", size: "Middling", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: You may +3 Depth to swap Hadal Shade for another player's mounted Fish." },
+      { id: 117, depth: "III", name: "Great Old One", val: 8, diff: "8", size: "Large", nature: "Foul", exp: "Lamentable Tentacles", regret: false, excludedSolo: false, effect: "Reveal: +1 Depth | All players may choose to +1 Depth and move their boat to Depth III at Sea." },
+      { id: 118, depth: "III", name: "Hagfish", val: 3, diff: "2", size: "Small", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Must be caught with exactly one die. | Can of Worms: +2 Value" },
+      { id: 119, depth: "III", name: "Gulper Eel", val: 6, diff: "4", size: "Middling", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Must be caught with exactly two dice." },
+      { id: 120, depth: "III", name: "Hollow Earth Infant", val: 9, diff: "8", size: "Large", nature: "Foul", exp: "Base", regret: true, excludedSolo: false, effect: "Reveal: +3 Depth + All other players +1 Depth | Eat: Discard the top three Fish of every Shoal." },
+      { id: 121, depth: "III", name: "Kelpie", val: 8, diff: "6", size: "Large", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: All players at Sea +1 Depth" },
+      { id: 122, depth: "III", name: "Mass of Eyes", val: 7, diff: "4", size: "Large", nature: "Foul", exp: "Base", regret: true, excludedSolo: false, effect: "Reveal: +3 Depth + Peek at three Fish. | Eat: +3 Value + 2 Depth + Peek at three Fish." },
+      { id: 123, depth: "III", name: "Anglerfish", val: 4, diff: "3", size: "Small", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Peek at the Fish under this one. You may choose to reveal it. | Can of Worms: +2 Value" },
+      { id: 124, depth: "III", name: "Skitterfin", val: 5, diff: "3", size: "Small", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: If you don't catch Skitterfin, give it to the player on your left. | Eat: +2 Value + 2 Depth" },
+      { id: 125, depth: "III", name: "Oarfish", val: 6, diff: "5", size: "Middling", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: All players +1 Regret" },
+      { id: 126, depth: "III", name: "Magnapinna Squid", val: 7, diff: "6", size: "Large", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Can of Worms: +2 Value" },
+      { id: 127, depth: "III", name: "Benthic Slug", val: 3, diff: "2", size: "Small", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: +1 Depth + Flip your Can of Worms. | Eat: +2 Value + 2 Depth" },
+      { id: 128, depth: "III", name: "Capitoctopus", val: 6, diff: "3", size: "Middling", nature: "Foul", exp: "Lamentable Tentacles", regret: false, excludedSolo: false, effect: "Must be caught with exactly three dice. | Can of Worms: +2 Depth" },
+      { id: 129, depth: "III", name: "Eversquid", val: 2, diff: "4", size: "Middling", nature: "Foul", exp: "Lamentable Tentacles", regret: false, excludedSolo: false, effect: "Reveal: +2 Depth | Display face-up in front of you. All Fair Fish cost 1 Regret less to catch." },
+      { id: 130, depth: "III", name: "Bathyal Queen", val: 7, diff: "5", size: "Middling", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: +2 Depth + Reveal any number of Fish in any order." },
+      { id: 131, depth: "III", name: "Sharpear Enope Squid", val: 4, diff: "2", size: "Small", nature: "Fair", exp: "Lamentable Tentacles", regret: false, excludedSolo: false, effect: "You cannot sell or mount this Fish." },
+      { id: 132, depth: "III", name: "Phantom Jellyfish", val: 6, diff: "4", size: "Large", nature: "Fair", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: Reroll one of your fresh dice." },
+      { id: 133, depth: "III", name: "The Plug", val: null, diff: "-", size: "Special", nature: "Special", exp: "Base", regret: false, excludedSolo: false, effect: "Display this face up on the table. At the start of every player's turn, discard the top-leftmost Fish in the Sea." },
+      { id: 134, depth: "III", name: "Abyssal Star", val: 6, diff: "3", size: "Middling", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: +2 Depth + Peek at one row or column." },
+      { id: 135, depth: "III", name: "Human", val: 6, diff: "4", size: "Middling", nature: "Foul", exp: "Base", regret: false, excludedSolo: false, effect: "Reveal: All players +1 Depth | Eat: +3 Value + 3 Depth" }
+    ];
+
+    /**
+     * Database completo dei 30 Equipaggiamenti
+     */
+    const EQUIPMENT_DATA = [
+      // Group 1: EQUIP ALL — ONE USE PER GAME
+      { id: "eq_1", category: "EQUIP ALL — ONE USE PER GAME", name: "Can of Worms", cost: 0, costLabel: "-", defaultChecked: true },
+      { id: "eq_2", category: "EQUIP ALL — ONE USE PER GAME", name: "Bag of Maggots", cost: 9, costLabel: "9", defaultChecked: false },
+      { id: "eq_3", category: "EQUIP ALL — ONE USE PER GAME", name: "Jar of Leeches", cost: 19, costLabel: "19", defaultChecked: false },
+      { id: "eq_4", category: "EQUIP ALL — ONE USE PER GAME", name: "Bucket of Chum", cost: 29, costLabel: "29", defaultChecked: false },
+      { id: "eq_5", category: "EQUIP ALL — ONE USE PER GAME", name: "Mermaid Eyes", cost: 7, costLabel: "7", defaultChecked: false },
+      { id: "eq_6", category: "EQUIP ALL — ONE USE PER GAME", name: "Curious Spyglass", cost: 11, costLabel: "11", defaultChecked: false },
+      { id: "eq_7", category: "EQUIP ALL — ONE USE PER GAME", name: "Book of the Deep", cost: 13, costLabel: "13", defaultChecked: false },
+      { id: "eq_8", category: "EQUIP ALL — ONE USE PER GAME", name: "Diving Lantern", cost: 19, costLabel: "19", defaultChecked: false },
+      { id: "eq_9", category: "EQUIP ALL — ONE USE PER GAME", name: "Diving Bell", cost: 23, costLabel: "23", defaultChecked: false },
+      { id: "eq_10", category: "EQUIP ALL — ONE USE PER GAME", name: "Black Tea", cost: 5, costLabel: "5", defaultChecked: false },
+      { id: "eq_11", category: "EQUIP ALL — ONE USE PER GAME", name: "Cask Ale", cost: 15, costLabel: "15", defaultChecked: false },
+
+      // Group 2: EQUIP ALL — TACKLE DICE
+      { id: "eq_12", category: "EQUIP ALL — TACKLE DICE", name: "3 Player Dice", cost: 0, costLabel: "-", defaultChecked: true },
+      { id: "eq_13", category: "EQUIP ALL — TACKLE DICE", name: "Blue Tackle Die", cost: 20, costLabel: "20", defaultChecked: false },
+      { id: "eq_14", category: "EQUIP ALL — TACKLE DICE", name: "Green Tackle Die", cost: 40, costLabel: "40", defaultChecked: false },
+      { id: "eq_15", category: "EQUIP ALL — TACKLE DICE", name: "Orange Tackle Die", cost: 80, costLabel: "80", defaultChecked: false },
+
+      // Group 3: EQUIP ONE PER DAY — RODS & POLES
+      { id: "eq_16", category: "EQUIP ONE PER DAY — RODS & POLES", name: "Lucky Pole", cost: 10, costLabel: "10", defaultChecked: false },
+      { id: "eq_17", category: "EQUIP ONE PER DAY — RODS & POLES", name: "Split Bamboo Pole", cost: 16, costLabel: "16", defaultChecked: false },
+      { id: "eq_18", category: "EQUIP ONE PER DAY — RODS & POLES", name: "Wood & Brass Rod", cost: 20, costLabel: "20", defaultChecked: false },
+      { id: "eq_19", category: "EQUIP ONE PER DAY — RODS & POLES", name: "Trolling Rod", cost: 26, costLabel: "26", defaultChecked: false },
+      { id: "eq_20", category: "EQUIP ONE PER DAY — RODS & POLES", name: "Rod of Fortune", cost: 30, costLabel: "30", defaultChecked: false },
+      { id: "eq_21", category: "EQUIP ONE PER DAY — RODS & POLES", name: "Manchineel Rod", cost: 36, costLabel: "36", defaultChecked: false },
+      { id: "eq_22", category: "EQUIP ONE PER DAY — RODS & POLES", name: "Narwhal Rod", cost: 50, costLabel: "50", defaultChecked: false },
+      { id: "eq_23", category: "EQUIP ONE PER DAY — RODS & POLES", name: "Rod of the Deep", cost: 60, costLabel: "60", defaultChecked: false },
+      { id: "eq_24", category: "EQUIP ONE PER DAY — RODS & POLES", name: "Rod of the Infinite", cost: 80, costLabel: "80", defaultChecked: false },
+
+      // Group 4: EQUIP ONE PER DAY — REELS
+      { id: "eq_25", category: "EQUIP ONE PER DAY — REELS", name: "Wood & Brass Reel", cost: 10, costLabel: "10", defaultChecked: false },
+      { id: "eq_26", category: "EQUIP ONE PER DAY — REELS", name: "Solid Brass Reel", cost: 20, costLabel: "20", defaultChecked: false },
+      { id: "eq_27", category: "EQUIP ONE PER DAY — REELS", name: "Bone Wheel", cost: 25, costLabel: "25", defaultChecked: false },
+      { id: "eq_28", category: "EQUIP ONE PER DAY — REELS", name: "Centerpin Reel", cost: 30, costLabel: "30", defaultChecked: false },
+      { id: "eq_29", category: "EQUIP ONE PER DAY — REELS", name: "Reel of the Deep", cost: 40, costLabel: "40", defaultChecked: false },
+      { id: "eq_30", category: "EQUIP ONE PER DAY — REELS", name: "Reel of the Infinite", cost: 70, costLabel: "70", defaultChecked: false }
+    ];
+
+    const STORAGE_KEY = "deep_regrets_ocean_survey_v2";
+    const DEFAULT_STATE = {
+      lang: "it",
+      surveyMode: true,
+      includeExpansion: true,
+      setupCollapsed: false,
+      setupDone: false,
+      viewMode: null, // null = auto (<768px cards, >=768px table)
+      player: "simplycliff1",
+      departure: "9-12-2026",
+      completion: "",
+      week: 1,
+      day: 1,
+      caughtIds: [],
+      ownedEquipIds: ["eq_1", "eq_12"]
+    };
+
+    let appState = { ...DEFAULT_STATE };
+
+    /**
+     * Dizionario bilingue IT / EN
+     */
+    const I18N = {
+      it: {
+        headerSub: "Ocean Survey & Compendio",
+        subtitle: "Database Completo • Base Game + Lamentable Tentacles • Modalità Solo & Co-Op",
+        btnExcel: "Esporta Excel (.xls)",
+        btnBackup: "Backup (.json)",
+        btnRestore: "Ripristina (.json)",
+        btnResetAll: "Reset",
+        tabCards: "1. Ocean Survey & Compendio",
+        tabEquipment: "2. Equipaggiamenti & Diario",
+        toggleSurvey: "Modalità Ocean Survey (Escludi 8 carte)",
+        toggleExp: "Espansione: Lamentable Tentacles",
+        modalTitle: "Conferma Reset Completo",
+        modalDesc: "Vuoi azzerare tutte le spunte dei pesci catturati, gli equipaggiamenti acquistati e il diario di spedizione?",
+        modalCancel: "Annulla",
+        modalConfirm: "Sì, Azzera Tutto",
+        setupTitle: "Setup Mazzi Ocean Survey — Carte da rimettere nella scatola",
+        setupDoneLbl: "Setup Completato",
+        setupIntro: 'Prima di mescolare i mazzi per la modalità <strong class="text-amber-200">Ocean Survey (Solo &amp; Co-Op)</strong>, rimuovi esattamente queste <strong class="text-amber-200">9 carte</strong> (8 dai mazzi Profondità + 1 dal mazzo Dink) e riponile nella scatola:',
+        dinkDeckTitle: "Mazzo Dink",
+        dinkNote: "(appartiene al mazzo Dink, non ai mazzi Depth I–III)",
+        setupFooterNote: 'ℹ️ <strong>Nota regolistica:</strong> Tutte le altre carte (incluse quelle che citano <em>"other players"</em> ma non sono presenti nell\'elenco sopra) restano regolarmente nei mazzi durante l\'Ocean Survey.',
+        kpiTotalLbl: "Totale Pescato",
+        kpiValLbl: "Valore Pescato",
+        kpiValSub: "Valore base carte",
+        kpiBreakLbl: "Taglia / Natura",
+        lblSearch: "Cerca Carta o Abilità",
+        searchPlaceholder: "Kraken, Shark, Reroll, Can of Worms...",
+        lblDepth: "Profondità (Depth)",
+        optDepthAll: "Tutte (I, II, III)",
+        lblStatus: "Stato Cattura",
+        optStatusAll: "Tutte le Carte",
+        optStatusCaught: "Solo Pescate (✓)",
+        optStatusMissing: "Solo Mancanti (☐)",
+        lblSize: "Taglia (Size)",
+        optSizeAll: "Tutte le Taglie",
+        lblNature: "Natura (Fair / Foul)",
+        optNatureAll: "Tutte (Fair & Foul)",
+        lblExp: "Espansione",
+        optExpAll: "Tutte",
+        lblRule: "Regola Speciale",
+        optRuleAll: "Tutte le Regole",
+        optRuleAuto: "Cattura Automatica (Auto-Catch)",
+        optRuleExact: "Dadi Esatti (Exact Dice)",
+        optRuleMod6: "Modificatore Valore (6:2 / 6:3)",
+        optRuleRegret: "Icona Regret (↓)",
+        optRuleExcluded: "Carte Escluse Box (8)",
+        resultsCount: (shown, total) => `Visualizzate ${shown} di ${total} carte`,
+        btnResetFilters: "Reset Filtri",
+        viewTable: "Tabella",
+        viewCards: "Schede Touch",
+        thCaught: "Preso",
+        thDepth: "Depth",
+        thName: "Nome Carta",
+        thVal: "Val ($)",
+        thDiff: "Dadi",
+        thSize: "Taglia",
+        thNature: "Natura",
+        thExp: "Set",
+        thRegret: "Regret",
+        thEffect: "Effetto / Abilità",
+        badgeBox: "BOX / RIMUOVI",
+        logTitle: "Registro Spedizione & Spesa Equipaggiamento",
+        walletSpentLbl: "Spesa Equipaggiamento",
+        walletSpentSub: "Totale articoli spuntati",
+        trackerTitle: "Diario Settimane & Giorni",
+        weekLbl: "Settimana",
+        dayLbl: "Giorno",
+        eqSub: "Can of Worms e 3 Player Dice sono equipaggiati gratuitamente di default. Spunta gli altri acquisti per calcolare la spesa totale.",
+        btnResetEq: "Ripristina Equipaggiamento Base",
+        subtotal: "Subtotale",
+        footer: "Deep Regrets Ocean Survey & Compendio • 135 Carte Complete + Setup Solo/Co-Op + Scheda Equipaggiamenti.",
+        toastExcel: "File Excel (.xls) esportato con successo!",
+        toastBackup: "Backup JSON scaricato!",
+        toastRestoreOk: "Salvataggio ripristinato con successo!",
+        toastRestoreErr: "File di backup non valido.",
+        toastResetAll: "Tutti i dati della spedizione sono stati azzerati.",
+        toastResetEq: "Equipaggiamenti ripristinati al set iniziale.",
+        yes: "SI",
+        no: "NO"
+      },
+      en: {
+        headerSub: "Ocean Survey & Compendium",
+        subtitle: "Complete Database • Base Game + Lamentable Tentacles • Solo & Co-Op Mode",
+        btnExcel: "Export Excel (.xls)",
+        btnBackup: "Backup (.json)",
+        btnRestore: "Restore (.json)",
+        btnResetAll: "Reset",
+        tabCards: "1. Ocean Survey & Compendium",
+        tabEquipment: "2. Equipment & Logbook",
+        toggleSurvey: "Ocean Survey Mode (Exclude 8 cards)",
+        toggleExp: "Expansion: Lamentable Tentacles",
+        modalTitle: "Confirm Full Reset",
+        modalDesc: "Reset all caught fish checkboxes, purchased equipment items, and expedition logbook counters?",
+        modalCancel: "Cancel",
+        modalConfirm: "Yes, Reset All",
+        setupTitle: "Ocean Survey Deck Setup — Cards to place back in the box",
+        setupDoneLbl: "Setup Done",
+        setupIntro: 'Before shuffling the decks for <strong class="text-amber-200">Ocean Survey (Solo &amp; Co-Op)</strong>, remove these exact <strong class="text-amber-200">9 cards</strong> (8 from Depth decks + 1 from Dink deck) and place them back in the box:',
+        dinkDeckTitle: "Dink Deck",
+        dinkNote: "(belongs to the Dink deck, not Depth I–III)",
+        setupFooterNote: 'ℹ️ <strong>Rules Note:</strong> All other cards (including cards mentioning <em>"other players"</em> not listed above) remain in the decks during Ocean Survey.',
+        kpiTotalLbl: "Total Caught",
+        kpiValLbl: "Caught Value",
+        kpiValSub: "Base card values",
+        kpiBreakLbl: "Size / Nature",
+        lblSearch: "Search Card or Ability",
+        searchPlaceholder: "Kraken, Shark, Reroll, Can of Worms...",
+        lblDepth: "Depth",
+        optDepthAll: "All (I, II, III)",
+        lblStatus: "Catch Status",
+        optStatusAll: "All Cards",
+        optStatusCaught: "Caught Only (✓)",
+        optStatusMissing: "Missing Only (☐)",
+        lblSize: "Size",
+        optSizeAll: "All Sizes",
+        lblNature: "Nature (Fair / Foul)",
+        optNatureAll: "All (Fair & Foul)",
+        lblExp: "Expansion",
+        optExpAll: "All",
+        lblRule: "Special Rule",
+        optRuleAll: "All Rules",
+        optRuleAuto: "Auto-Catch",
+        optRuleExact: "Exact Dice Required",
+        optRuleMod6: "Value Modifier (6:2 / 6:3)",
+        optRuleRegret: "Regret Icon (↓)",
+        optRuleExcluded: "Excluded Box Cards (8)",
+        resultsCount: (shown, total) => `Showing ${shown} of ${total} cards`,
+        btnResetFilters: "Reset Filters",
+        viewTable: "Table",
+        viewCards: "Touch Cards",
+        thCaught: "Caught",
+        thDepth: "Depth",
+        thName: "Card Name",
+        thVal: "Val ($)",
+        thDiff: "Dice",
+        thSize: "Size",
+        thNature: "Nature",
+        thExp: "Set",
+        thRegret: "Regret",
+        thEffect: "Effect / Ability",
+        badgeBox: "BOX / REMOVE",
+        logTitle: "Expedition Logbook & Equipment Spent",
+        walletSpentLbl: "Equipment Spent",
+        walletSpentSub: "Total checked equipment items",
+        trackerTitle: "Week & Day Log",
+        weekLbl: "Week",
+        dayLbl: "Day",
+        eqSub: "Can of Worms and 3 Player Dice are equipped free by default. Check other purchases to calculate total equipment spent.",
+        btnResetEq: "Reset Starting Equipment",
+        subtotal: "Subtotal",
+        footer: "Deep Regrets Ocean Survey & Compendium • All 135 Cards + Solo/Co-Op Setup + Equipment Sheet.",
+        toastExcel: "Excel (.xls) file exported successfully!",
+        toastBackup: "JSON backup downloaded!",
+        toastRestoreOk: "Progress restored successfully!",
+        toastRestoreErr: "Invalid backup file.",
+        toastResetAll: "All expedition data has been reset.",
+        toastResetEq: "Equipment reset to starting loadout.",
+        yes: "YES",
+        no: "NO"
+      }
+    };
+
+    /**
+     * Carica e salva stato su localStorage
+     */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          appState = { ...DEFAULT_STATE, ...JSON.parse(raw) };
+        }
+      } catch (e) {
+        console.warn("Storage load warning:", e);
+      }
+      document.getElementById("toggle-survey-mode").checked = appState.surveyMode;
+      document.getElementById("toggle-expansion").checked = appState.includeExpansion;
+      document.getElementById("setup-done-checkbox").checked = appState.setupDone;
+      document.getElementById("meta-player").value = appState.player;
+      document.getElementById("meta-departure").value = appState.departure;
+      document.getElementById("meta-completion").value = appState.completion;
+      document.getElementById("tracker-week").value = appState.week || 1;
+      document.getElementById("tracker-day").value = appState.day || 1;
+      updateSetupBoxVisibility();
+    }
+
+    function saveState() {
+      const playerEl = document.getElementById("meta-player");
+      const depEl = document.getElementById("meta-departure");
+      const compEl = document.getElementById("meta-completion");
+      const weekEl = document.getElementById("tracker-week");
+      const dayEl = document.getElementById("tracker-day");
+
+      if (playerEl) appState.player = playerEl.value;
+      if (depEl) appState.departure = depEl.value;
+      if (compEl) appState.completion = compEl.value;
+      if (weekEl) appState.week = Math.max(1, parseInt(weekEl.value, 10) || 1);
+      if (dayEl) appState.day = Math.max(1, parseInt(dayEl.value, 10) || 1);
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn("Storage save warning:", e);
+      }
+      updateDashboard();
+      updateEquipmentSpent();
+    }
+
+    function toggleIconRefBox() {
+      const body = document.getElementById("iconref-box-body");
+      const chevron = document.getElementById("iconref-chevron");
+      body.classList.toggle("hidden");
+      chevron.classList.toggle("-rotate-90");
+    }
+
+    /**
+     * Notifiche Toast non invasive
+     */
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = `px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-medium shadow-xl transition-all duration-300 ${
+        type === "success"
+          ? "bg-emerald-900/95 text-emerald-100 border-emerald-500/60"
+          : "bg-abyss-900/95 text-amber-100 border-amber-500/50"
+      }`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    /**
+     * Cambio lingua IT / EN
+     */
+    function setLanguage(lang) {
+      appState.lang = lang === "en" ? "en" : "it";
+      saveState();
+      applyTranslations();
+      updateDashboard();
+      renderCards();
+      renderEquipment();
+      updateTrackersUI();
+    }
+
+    function applyTranslations() {
+      const t = I18N[appState.lang || "it"];
+      const isEn = appState.lang === "en";
+      document.documentElement.lang = appState.lang;
+
+      document.getElementById("lang-btn-it").className = `px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${!isEn ? "bg-amber-600 text-white" : "text-slate-400 hover:text-white"}`;
+      document.getElementById("lang-btn-en").className = `px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${isEn ? "bg-amber-600 text-white" : "text-slate-400 hover:text-white"}`;
+
+      document.getElementById("ui-header-sub").textContent = t.headerSub;
+      document.getElementById("ui-subtitle").textContent = t.subtitle;
+      document.getElementById("ui-btn-excel").textContent = t.btnExcel;
+      document.getElementById("ui-btn-backup").textContent = t.btnBackup;
+      document.querySelector("#ui-btn-restore span").textContent = t.btnRestore;
+      document.getElementById("ui-btn-reset-all").textContent = t.btnResetAll;
+
+      document.getElementById("tab-btn-cards").textContent = t.tabCards;
+      document.getElementById("tab-btn-equipment").textContent = t.tabEquipment;
+      document.getElementById("ui-toggle-survey").textContent = t.toggleSurvey;
+      document.getElementById("ui-toggle-exp").textContent = t.toggleExp;
+
+      document.getElementById("ui-modal-title").textContent = t.modalTitle;
+      document.getElementById("ui-modal-desc").textContent = t.modalDesc;
+      document.getElementById("ui-modal-cancel").textContent = t.modalCancel;
+      document.getElementById("ui-modal-confirm").textContent = t.modalConfirm;
+
+      document.getElementById("ui-setup-title").textContent = t.setupTitle;
+      document.getElementById("ui-setup-done-lbl").textContent = t.setupDoneLbl;
+      document.getElementById("ui-setup-intro").innerHTML = t.setupIntro;
+      document.getElementById("ui-dink-deck-title").textContent = t.dinkDeckTitle;
+      document.getElementById("ui-dink-note").textContent = t.dinkNote;
+      document.getElementById("ui-setup-footer-note").innerHTML = t.setupFooterNote;
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt("ui-kpi-total-lbl", t.kpiTotalLbl);
+      setTxt("ui-kpi-val-lbl", t.kpiValLbl);
+      setTxt("ui-kpi-val-sub", t.kpiValSub);
+      setTxt("ui-kpi-break-lbl", t.kpiBreakLbl);
+
+      document.getElementById("ui-lbl-search").textContent = t.lblSearch;
+      document.getElementById("filter-search").placeholder = t.searchPlaceholder;
+      document.getElementById("ui-lbl-depth").textContent = t.lblDepth;
+      document.getElementById("filter-depth").options[0].text = t.optDepthAll;
+
+      document.getElementById("ui-lbl-status").textContent = t.lblStatus;
+      const stOpts = document.getElementById("filter-status").options;
+      stOpts[0].text = t.optStatusAll;
+      stOpts[1].text = t.optStatusCaught;
+      stOpts[2].text = t.optStatusMissing;
+
+      document.getElementById("ui-lbl-size").textContent = t.lblSize;
+      document.getElementById("filter-size").options[0].text = t.optSizeAll;
+
+      document.getElementById("ui-lbl-nature").textContent = t.lblNature;
+      document.getElementById("filter-nature").options[0].text = t.optNatureAll;
+
+      document.getElementById("ui-lbl-exp").textContent = t.lblExp;
+      document.getElementById("filter-exp").options[0].text = t.optExpAll;
+
+      document.getElementById("ui-lbl-rule").textContent = t.lblRule;
+      const rOpts = document.getElementById("filter-rule").options;
+      rOpts[0].text = t.optRuleAll;
+      rOpts[1].text = t.optRuleAuto;
+      rOpts[2].text = t.optRuleExact;
+      rOpts[3].text = t.optRuleMod6;
+      rOpts[4].text = t.optRuleRegret;
+      rOpts[5].text = t.optRuleExcluded;
+
+      document.getElementById("ui-btn-reset-filters").textContent = t.btnResetFilters;
+      document.getElementById("view-btn-table").textContent = t.viewTable;
+      document.getElementById("view-btn-cards").textContent = t.viewCards;
+
+      document.getElementById("th-caught").textContent = t.thCaught;
+      document.getElementById("th-depth").textContent = t.thDepth;
+      document.getElementById("th-name").textContent = t.thName;
+      document.getElementById("th-val").textContent = t.thVal;
+      document.getElementById("th-diff").textContent = t.thDiff;
+      document.getElementById("th-size").textContent = t.thSize;
+      document.getElementById("th-nature").textContent = t.thNature;
+      document.getElementById("th-exp").textContent = t.thExp;
+      document.getElementById("th-regret").textContent = t.thRegret;
+      document.getElementById("th-effect").textContent = t.thEffect;
+
+      document.getElementById("ui-log-title").textContent = t.logTitle;
+      document.getElementById("ui-wallet-spent-lbl").textContent = t.walletSpentLbl;
+      document.getElementById("ui-wallet-spent-sub").textContent = t.walletSpentSub;
+
+      document.getElementById("ui-tracker-title").textContent = t.trackerTitle;
+      document.getElementById("ui-week-lbl").textContent = t.weekLbl;
+      document.getElementById("ui-day-lbl").textContent = t.dayLbl;
+
+      document.getElementById("ui-eq-sub").textContent = t.eqSub;
+      document.getElementById("ui-btn-reset-eq").textContent = t.btnResetEq;
+      document.getElementById("ui-footer").textContent = t.footer;
+    }
+
+    /**
+     * Aggiorna tutti i contatori KPI in tempo reale (se presenti nel DOM)
+     */
+    function updateDashboard() {
+      const pool = getActiveDeckPool();
+      const caughtSet = new Set(appState.caughtIds);
+      const caughtInPool = pool.filter(c => caughtSet.has(c.id));
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      const totalDenom = pool.length;
+      const totalCaught = caughtInPool.length;
+      const pct = totalDenom > 0 ? Math.round((totalCaught / totalDenom) * 100) : 0;
+
+      setTxt("kpi-total-caught", totalCaught);
+      setTxt("kpi-total-denom", `/ ${totalDenom}`);
+      const barEl = document.getElementById("kpi-total-bar");
+      if (barEl) barEl.style.width = `${pct}%`;
+
+      ["I", "II", "III"].forEach((d, idx) => {
+        const dPool = pool.filter(c => c.depth === d);
+        const dCaught = dPool.filter(c => caughtSet.has(c.id)).length;
+        const dPct = dPool.length > 0 ? Math.round((dCaught / dPool.length) * 100) : 0;
+        const num = idx + 1;
+        setTxt(`kpi-d${num}-caught`, dCaught);
+        setTxt(`kpi-d${num}-denom`, `/ ${dPool.length}`);
+        setTxt(`kpi-d${num}-pct`, `${dPct}%`);
+      });
+
+      const totalVal = caughtInPool.reduce((sum, c) => sum + (c.val || 0), 0);
+      setTxt("kpi-total-val", totalVal);
+
+      setTxt("kpi-s", caughtInPool.filter(c => c.size === "Small").length);
+      setTxt("kpi-m", caughtInPool.filter(c => c.size === "Middling").length);
+      setTxt("kpi-l", caughtInPool.filter(c => c.size === "Large").length);
+      setTxt("kpi-fair", caughtInPool.filter(c => c.nature === "Fair").length);
+      setTxt("kpi-foul", caughtInPool.filter(c => c.nature === "Foul").length);
+    }
+
+    function toggleEquip(id) {
+      const idx = appState.ownedEquipIds.indexOf(id);
+      if (idx === -1) {
+        appState.ownedEquipIds.push(id);
+      } else {
+        appState.ownedEquipIds.splice(idx, 1);
+      }
+      saveState();
+      renderEquipment();
+    }
+
+    function updateEquipmentSpent() {
+      const ownedSet = new Set(appState.ownedEquipIds);
+      const spent = EQUIPMENT_DATA.filter(e => ownedSet.has(e.id)).reduce((s, e) => s + e.cost, 0);
+      document.getElementById("wallet-spent").textContent = spent;
+    }
+
+    function changeWeek(delta) {
+      appState.week = Math.max(1, (appState.week || 1) + delta);
+      appState.day = appState.week * 5;
+      updateTrackersUI();
+      saveState();
+    }
+
+    function setWeekInput(val) {
+      appState.week = Math.max(1, parseInt(val, 10) || 1);
+      appState.day = appState.week * 5;
+      updateTrackersUI();
+      saveState();
+    }
+
+    function changeDay(delta) {
+      appState.day = Math.max(1, (appState.day || 1) + delta);
+      updateTrackersUI();
+      saveState();
+    }
+
+    function setDayInput(val) {
+      appState.day = Math.max(1, parseInt(val, 10) || 1);
+      updateTrackersUI();
+      saveState();
+    }
+
+    function updateTrackersUI() {
+      document.getElementById("tracker-week").value = appState.week || 1;
+      document.getElementById("tracker-day").value = appState.day || 1;
+    }
+
+    function toggleSurveyMode() {
+      appState.surveyMode = document.getElementById("toggle-survey-mode").checked;
+      saveState();
+      renderCards();
+    }
+
+    function toggleExpansionMode() {
+      appState.includeExpansion = document.getElementById("toggle-expansion").checked;
+      saveState();
+      renderCards();
+    }
+
+    function toggleSetupBox() {
+      appState.setupCollapsed = !appState.setupCollapsed;
+      updateSetupBoxVisibility();
+      saveState();
+    }
+
+    function toggleSetupDone() {
+      appState.setupDone = document.getElementById("setup-done-checkbox").checked;
+      if (appState.setupDone) {
+        appState.setupCollapsed = true;
+      }
+      updateSetupBoxVisibility();
+      saveState();
+    }
+
+    function updateSetupBoxVisibility() {
+      const body = document.getElementById("setup-box-body");
+      const chevron = document.getElementById("setup-chevron");
+      if (appState.setupCollapsed) {
+        body.classList.add("hidden");
+        chevron.style.transform = "rotate(-90deg)";
+      } else {
+        body.classList.remove("hidden");
+        chevron.style.transform = "rotate(0deg)";
+      }
+    }
+
+    /**
+     * Navigazione tra Tab
+     */
+    function switchTab(tab) {
+      ["cards", "equipment"].forEach(name => {
+        const view = document.getElementById(`view-${name}`);
+        const btn = document.getElementById(`tab-btn-${name}`);
+        if (name === tab) {
+          view.classList.remove("hidden");
+          btn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-600 text-white shadow transition whitespace-nowrap cursor-pointer";
+        } else {
+          view.classList.add("hidden");
+          btn.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-abyss-800 text-slate-300 hover:bg-abyss-700 transition whitespace-nowrap cursor-pointer";
+        }
+      });
+    }
+
+    /**
+     * Restituisce il pool di carte attivo in base a Survey Mode ed Expansion Toggle
+     */
+    function getActiveDeckPool() {
+      return CARDS_DATA.filter(c => {
+        if (appState.surveyMode && c.excludedSolo) return false;
+        if (!appState.includeExpansion && c.exp === "Lamentable Tentacles") return false;
+        return true;
+      });
+    }
+
+    /**
+     * Toggle spunta pesce catturato
+     */
+    function toggleCaught(id) {
+      const idx = appState.caughtIds.indexOf(id);
+      if (idx === -1) {
+        appState.caughtIds.push(id);
+      } else {
+        appState.caughtIds.splice(idx, 1);
+      }
+      saveState();
+      renderCards();
+    }
+
+    /**
+     * Gestione vista Tabella / Schede Touch
+     */
+    function getEffectiveViewMode() {
+      if (appState.viewMode) return appState.viewMode;
+      return window.innerWidth < 768 ? "cards" : "table";
+    }
+
+    function setViewMode(mode) {
+      appState.viewMode = mode;
+      saveState();
+      renderCards();
+    }
+
+    /**
+     * Renderizza lista carte filtrata (Tabella + Schede Touch)
+     */
+    function renderCards() {
+      const t = I18N[appState.lang || "it"];
+      const pool = getActiveDeckPool();
+      const caughtSet = new Set(appState.caughtIds);
+
+      const q = document.getElementById("filter-search").value.trim().toLowerCase();
+      const fDepth = document.getElementById("filter-depth").value;
+      const fStatus = document.getElementById("filter-status").value;
+      const fSize = document.getElementById("filter-size").value;
+      const fNature = document.getElementById("filter-nature").value;
+      const fExp = document.getElementById("filter-exp").value;
+      const fRule = document.getElementById("filter-rule").value;
+
+      const filtered = pool.filter(c => {
+        if (fDepth !== "ALL" && c.depth !== fDepth) return false;
+        if (fStatus === "CAUGHT" && !caughtSet.has(c.id)) return false;
+        if (fStatus === "MISSING" && caughtSet.has(c.id)) return false;
+        if (fSize !== "ALL" && c.size !== fSize) return false;
+        if (fNature !== "ALL" && c.nature !== fNature) return false;
+        if (fExp !== "ALL" && c.exp !== fExp) return false;
+
+        if (fRule === "AUTO_CATCH" && !c.effect.toLowerCase().includes("catch automatically")) return false;
+        if (fRule === "EXACT_DICE" && !c.effect.toLowerCase().includes("must be caught with exactly")) return false;
+        if (fRule === "MOD_6" && !c.diff.includes("6:")) return false;
+        if (fRule === "REGRET_ICON" && !c.regret) return false;
+        if (fRule === "EXCLUDED_BOX" && !c.excludedSolo) return false;
+
+        if (q) {
+          const hay = `${c.name} ${c.effect} ${c.size} ${c.nature} ${c.exp}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("results-count").textContent = t.resultsCount(filtered.length, pool.length);
+
+      // Aggiorna stato pulsanti vista
+      const activeView = getEffectiveViewMode();
+      document.getElementById("view-btn-table").className = `px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${activeView === "table" ? "bg-teal-600 text-white" : "text-slate-400 hover:text-white"}`;
+      document.getElementById("view-btn-cards").className = `px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${activeView === "cards" ? "bg-teal-600 text-white" : "text-slate-400 hover:text-white"}`;
+
+      const tableCont = document.getElementById("table-container");
+      const gridCont = document.getElementById("cards-grid-container");
+
+      if (activeView === "table") {
+        tableCont.classList.remove("hidden");
+        gridCont.classList.add("hidden");
+      } else {
+        tableCont.classList.add("hidden");
+        gridCont.classList.remove("hidden");
+      }
+
+      // 1. Render Tabella
+      document.getElementById("cards-table-body").innerHTML = filtered.map(c => {
+        const isCaught = caughtSet.has(c.id);
+        const depthBadge = c.depth === "I"
+          ? "bg-teal-950 text-teal-300 border-teal-700/70"
+          : c.depth === "II"
+            ? "bg-sky-950 text-sky-300 border-sky-700/70"
+            : "bg-indigo-950 text-indigo-300 border-indigo-700/70";
+
+        const natureBadge = c.nature === "Fair"
+          ? "bg-emerald-950/90 text-emerald-300 border-emerald-700/70"
+          : c.nature === "Foul"
+            ? "bg-rose-950/90 text-rose-300 border-rose-700/70"
+            : "bg-amber-950/90 text-amber-300 border-amber-700/70";
+
+        const expBadge = c.exp === "Lamentable Tentacles"
+          ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">LT</span>`
+          : `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-abyss-800 text-slate-400 border border-abyss-700">Base</span>`;
+
+        const excludedBadge = c.excludedSolo
+          ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-600 text-white uppercase">${t.badgeBox}</span>`
+          : "";
+
+        return `
+          <tr class="transition-colors ${isCaught ? "bg-teal-950/30" : "hover:bg-abyss-850/80"}">
+            <td class="py-2.5 px-3 text-center">
+              <input type="checkbox" ${isCaught ? "checked" : ""} onchange="toggleCaught(${c.id})" class="w-4 h-4 rounded text-teal-500 bg-abyss-950 border-abyss-600 focus:ring-teal-500 cursor-pointer" />
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="inline-block px-2 py-0.5 rounded-md text-xs font-serif font-bold border ${depthBadge}">${c.depth}</span>
+            </td>
+            <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">
+              ${c.name}${excludedBadge}
+            </td>
+            <td class="py-2.5 px-3 text-center font-mono font-bold text-amber-300">
+              ${c.val !== null ? c.val : "-"}
+            </td>
+            <td class="py-2.5 px-3 text-center font-mono font-semibold text-slate-200 whitespace-nowrap">
+              ${c.diff}
+            </td>
+            <td class="py-2.5 px-3 text-xs text-slate-300">${c.size}</td>
+            <td class="py-2.5 px-3">
+              <span class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold border ${natureBadge}">${c.nature}</span>
+            </td>
+            <td class="py-2.5 px-3">${expBadge}</td>
+            <td class="py-2.5 px-3 text-center">
+              ${c.regret ? `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-rose-950 text-rose-400 border border-rose-700/60 text-xs font-bold" title="Regret Icon">↓</span>` : `<span class="text-slate-600">—</span>`}
+            </td>
+            <td class="py-2.5 px-3 text-xs text-slate-300 leading-relaxed">${c.effect}</td>
+          </tr>
+        `;
+      }).join("");
+
+      // 2. Render Schede Touch Mobile
+      gridCont.innerHTML = filtered.map(c => {
+        const isCaught = caughtSet.has(c.id);
+        const depthBadge = c.depth === "I"
+          ? "bg-teal-950 text-teal-300 border-teal-700"
+          : c.depth === "II"
+            ? "bg-sky-950 text-sky-300 border-sky-700"
+            : "bg-indigo-950 text-indigo-300 border-indigo-700";
+
+        const natureBadge = c.nature === "Fair"
+          ? "bg-emerald-950 text-emerald-300 border-emerald-700"
+          : c.nature === "Foul"
+            ? "bg-rose-950 text-rose-300 border-rose-700"
+            : "bg-amber-950 text-amber-300 border-amber-700";
+
+        return `
+          <div onclick="toggleCaught(${c.id})" class="p-3.5 rounded-2xl border transition cursor-pointer select-none flex flex-col justify-between gap-2.5 ${
+            isCaught
+              ? "bg-teal-950/35 border-teal-500/70 shadow-md"
+              : "bg-abyss-900 border-abyss-700 hover:border-abyss-600"
+          }">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md text-xs font-serif font-bold border ${depthBadge}">D-${c.depth}</span>
+                <span class="font-bold text-sm text-white">${c.name}</span>
+                ${c.excludedSolo ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-600 text-white">${t.badgeBox}</span>` : ""}
+              </div>
+              <input type="checkbox" ${isCaught ? "checked" : ""} onclick="event.stopPropagation(); toggleCaught(${c.id})" class="w-5 h-5 rounded text-teal-500 bg-abyss-950 border-abyss-600 shrink-0 cursor-pointer" />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="px-2 py-0.5 rounded bg-abyss-950 border border-abyss-700 font-mono text-amber-300 font-bold">Val: ${c.val !== null ? c.val + "$" : "-"}</span>
+              <span class="px-2 py-0.5 rounded bg-abyss-950 border border-abyss-700 font-mono text-slate-200">Dice: ${c.diff}</span>
+              <span class="px-2 py-0.5 rounded bg-abyss-950 border border-abyss-700 text-slate-300">${c.size}</span>
+              <span class="px-2 py-0.5 rounded-full border font-semibold ${natureBadge}">${c.nature}</span>
+              ${c.exp === "Lamentable Tentacles" ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">LT</span>` : ""}
+              ${c.regret ? `<span class="px-1.5 py-0.5 rounded bg-rose-950 text-rose-400 border border-rose-700 font-bold">↓ Regret</span>` : ""}
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed border-t border-abyss-800 pt-2">
+              ${c.effect}
+            </p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function resetFilters() {
+      document.getElementById("filter-search").value = "";
+      document.getElementById("filter-depth").value = "ALL";
+      document.getElementById("filter-status").value = "ALL";
+      document.getElementById("filter-size").value = "ALL";
+      document.getElementById("filter-nature").value = "ALL";
+      document.getElementById("filter-exp").value = "ALL";
+      document.getElementById("filter-rule").value = "ALL";
+      renderCards();
+    }
+
+    function renderEquipment() {
+      const t = I18N[appState.lang || "it"];
+      const ownedSet = new Set(appState.ownedEquipIds);
+      const categories = [
+        "EQUIP ALL — ONE USE PER GAME",
+        "EQUIP ALL — TACKLE DICE",
+        "EQUIP ONE PER DAY — RODS & POLES",
+        "EQUIP ONE PER DAY — REELS"
+      ];
+
+      document.getElementById("equipment-grid").innerHTML = categories.map(cat => {
+        const items = EQUIPMENT_DATA.filter(e => e.category === cat);
+        const subtotal = items.filter(e => ownedSet.has(e.id)).reduce((s, e) => s + e.cost, 0);
+
+        return `
+          <div class="rounded-xl border border-abyss-700 bg-abyss-950/70 overflow-hidden">
+            <div class="bg-abyss-850 px-4 py-2.5 border-b border-abyss-700 flex items-center justify-between">
+              <span class="text-xs font-bold tracking-wider uppercase text-amber-200">${cat}</span>
+              <span class="text-xs font-mono font-bold text-teal-300">${t.subtotal}: ${subtotal} $</span>
+            </div>
+            <div class="divide-y divide-abyss-800/70">
+              ${items.map(item => {
+                const checked = ownedSet.has(item.id);
+                return `
+                  <label class="flex items-center justify-between px-4 py-2.5 cursor-pointer transition ${checked ? "bg-teal-950/35" : "hover:bg-abyss-900"}">
+                    <div class="flex items-center gap-3">
+                      <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleEquip('${item.id}')" class="w-4 h-4 rounded text-teal-500 bg-abyss-950 border-abyss-600 focus:ring-teal-500 cursor-pointer" />
+                      <span class="text-sm ${checked ? "font-bold text-teal-300" : "text-slate-200"}">${item.name}</span>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-md bg-abyss-900 border border-abyss-700 font-mono text-xs font-bold text-amber-300">
+                      ${item.costLabel}
+                    </span>
+                  </label>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function resetEquipmentOnly() {
+      const t = I18N[appState.lang || "it"];
+      appState.ownedEquipIds = ["eq_1", "eq_12"];
+      saveState();
+      renderEquipment();
+      showToast(t.toastResetEq);
+    }
+
+    /**
+     * Reset Completo con Modal
+     */
+    function requestResetAll() {
+      document.getElementById("reset-modal").classList.remove("hidden");
+    }
+
+    function closeResetModal() {
+      document.getElementById("reset-modal").classList.add("hidden");
+    }
+
+    function confirmResetAll() {
+      const currentLang = appState.lang;
+      appState = { ...DEFAULT_STATE, lang: currentLang, caughtIds: [], ownedEquipIds: ["eq_1", "eq_12"] };
+      saveState();
+      loadState();
+      applyTranslations();
+      renderCards();
+      renderEquipment();
+      updateTrackersUI();
+      closeResetModal();
+      showToast(I18N[currentLang].toastResetAll);
+    }
+
+    /**
+     * Backup & Restore JSON
+     */
+    function exportBackupJSON() {
+      const t = I18N[appState.lang || "it"];
+      // Sincronizza settimana, giorno e campi spedizione prima di esportare
+      saveState();
+      const backupPayload = {
+        ...appState,
+        week: Math.max(1, parseInt(document.getElementById("tracker-week").value, 10) || appState.week || 1),
+        day: Math.max(1, parseInt(document.getElementById("tracker-day").value, 10) || appState.day || 1)
+      };
+      const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Deep_Regrets_Survey_${appState.player || "Backup"}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(t.toastBackup, "success");
+    }
+
+    function importBackupJSON(event) {
+      const t = I18N[appState.lang || "it"];
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.caughtIds) && Array.isArray(parsed.ownedEquipIds)) {
+            appState = {
+              ...DEFAULT_STATE,
+              ...parsed,
+              week: Math.max(1, parseInt(parsed.week, 10) || 1),
+              day: Math.max(1, parseInt(parsed.day, 10) || ((parseInt(parsed.week, 10) || 1) * 5))
+            };
+            // Aggiorna subito gli input DOM prima di saveState() per evitare sovrascritture
+            document.getElementById("tracker-week").value = appState.week;
+            document.getElementById("tracker-day").value = appState.day;
+            document.getElementById("meta-player").value = appState.player || "";
+            document.getElementById("meta-departure").value = appState.departure || "";
+            document.getElementById("meta-completion").value = appState.completion || "";
+            saveState();
+            loadState();
+            applyTranslations();
+            renderCards();
+            renderEquipment();
+            updateTrackersUI();
+            showToast(t.toastRestoreOk, "success");
+          } else {
+            showToast(t.toastRestoreErr);
+          }
+        } catch {
+          showToast(t.toastRestoreErr);
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    /**
+     * Esportazione Multi-Foglio Excel (.xls SpreadsheetML)
+     */
+    function exportToExcel() {
+      const t = I18N[appState.lang || "it"];
+      const pool = getActiveDeckPool();
+      const caughtSet = new Set(appState.caughtIds);
+      const ownedSet = new Set(appState.ownedEquipIds);
+
+      const esc = (s) => String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+      const fishRows = pool.map(c => `
+        <Row>
+          <Cell><Data ss:Type="String">${caughtSet.has(c.id) ? t.yes : t.no}</Data></Cell>
+          <Cell><Data ss:Type="String">${esc(c.depth)}</Data></Cell>
+          <Cell><Data ss:Type="String">${esc(c.name)}</Data></Cell>
+          <Cell><Data ss:Type="${c.val !== null ? "Number" : "String"}">${c.val !== null ? c.val : "-"}</Data></Cell>
+          <Cell><Data ss:Type="String">${esc(c.diff)}</Data></Cell>
+          <Cell><Data ss:Type="String">${esc(c.size)}</Data></Cell>
+          <Cell><Data ss:Type="String">${esc(c.nature)}</Data></Cell>
+          <Cell><Data ss:Type="String">${esc(c.exp)}</Data></Cell>
+          <Cell><Data ss:Type="String">${c.regret ? t.yes : t.no}</Data></Cell>
+          <Cell><Data ss:Type="String">${esc(c.effect)}</Data></Cell>
+        </Row>
+      `).join("");
+
+      const equipRows = EQUIPMENT_DATA.map(e => `
+        <Row>
+          <Cell><Data ss:Type="String">${ownedSet.has(e.id) ? t.yes : t.no}</Data></Cell>
+          <Cell><Data ss:Type="String">${esc(e.category)}</Data></Cell>
+          <Cell><Data ss:Type="String">${esc(e.name)}</Data></Cell>
+          <Cell><Data ss:Type="Number">${e.cost}</Data></Cell>
+        </Row>
+      `).join("");
+
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+  xmlns:o="urn:schemas-microsoft-com:office:office"
+  xmlns:x="urn:schemas-microsoft-com:office:excel"
+  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  <Styles>
+    <Style ss:ID="Header">
+      <Font ss:Bold="1" ss:Color="#FFFFFF"/>
+      <Interior ss:Color="#0F172A" ss:Pattern="Solid"/>
+    </Style>
+    <Style ss:ID="Title">
+      <Font ss:Bold="1" ss:Size="12" ss:Color="#0F766E"/>
+    </Style>
+  </Styles>
+  <Worksheet ss:Name="Ocean Survey Cards">
+    <Table>
+      <Row>
+        <Cell ss:StyleID="Title"><Data ss:Type="String">DEEP REGRETS — OCEAN SURVEY (${esc(appState.player)})</Data></Cell>
+      </Row>
+      <Row>
+        <Cell ss:StyleID="Header"><Data ss:Type="String">${esc(t.thCaught)}</Data></Cell>
+        <Cell ss:StyleID="Header"><Data ss:Type="String">${esc(t.thDepth)}</Data></Cell>
+        <Cell ss:StyleID="Header"><Data ss:Type="String">${esc(t.thName)}</Data></Cell>
+        <Cell ss:StyleID="Header"><Data ss:Type="String">${esc(t.thVal)}</Data></Cell>
+        <Cell ss:StyleID="Header"><Data ss:Type="String">${esc(t.thDiff)}</Data></Cell>
+        <Cell ss:StyleID="Header"><Data ss:Type="String">${esc(t.thSize)}</Data></Cell>
+        <Cell ss:StyleID="Header"><Data ss:Type="String">${esc(t.thNature)}</Data></Cell>
+        <Cell ss:StyleID="Header"><Data ss:Type="String">${esc(t.thExp)}</Data></Cell>
+        <Cell ss:StyleID="Header"><Data ss:Type="String">${esc(t.thRegret)}</Data></Cell>
+        <Cell ss:StyleID="Header"><Data ss:Type="String">${esc(t.thEffect)}</Data></Cell>
+      </Row>
+      ${fishRows}
+    </Table>
+  </Worksheet>
+  <Worksheet ss:Name="Equipment &amp; Log">
+    <Table>
+      <Row>
+        <Cell ss:StyleID="Title"><Data ss:Type="String">EQUIPMENT PURCHASES — ${esc(appState.player)} | Week: ${appState.week || 1} | Day: ${appState.day || 1}</Data></Cell>
+      </Row>
+      <Row>
+        <Cell ss:StyleID="Header"><Data ss:Type="String">Owned</Data></Cell>
+        <Cell ss:StyleID="Header"><Data ss:Type="String">Category</Data></Cell>
+        <Cell ss:StyleID="Header"><Data ss:Type="String">Item</Data></Cell>
+        <Cell ss:StyleID="Header"><Data ss:Type="String">Cost ($)</Data></Cell>
+      </Row>
+      ${equipRows}
+    </Table>
+  </Worksheet>
+</Workbook>`;
+
+      const blob = new Blob([xml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Deep_Regrets_Ocean_Survey_${appState.player || "Export"}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(t.toastExcel, "success");
+    }
+
+    // Ridimensionamento responsive automatico
+    window.addEventListener("resize", () => {
+      if (!appState.viewMode) {
+        renderCards();
+      }
+    });
+
+    // Avvio applicazione
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      applyTranslations();
+      updateDashboard();
+      renderCards();
+      renderEquipment();
+      updateEquipmentSpent();
+      updateTrackersUI();
+    });
+  </script>
+</body>
+</html>
