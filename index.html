@@ -47,6 +47,12 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+  <!-- Tooltip Anteprima Carta (Hover) -->
+  <div id="card-preview-tooltip" class="hidden fixed z-50 pointer-events-none rounded-2xl border-2 border-amber-400/80 bg-abyss-950 shadow-2xl overflow-hidden" style="width: 220px; height: 308px;">
+    <div id="card-preview-img" class="w-full h-full bg-no-repeat"></div>
+    <div id="card-preview-label" class="absolute bottom-0 inset-x-0 bg-black/80 backdrop-blur-xs text-[11px] font-bold text-amber-200 px-2 py-1 text-center truncate"></div>
+  </div>
+
   <!-- ===================================================================== -->
   <!-- HEADER PRINCIPALE                                                     -->
   <!-- ===================================================================== -->
@@ -1512,7 +1518,10 @@
               <span class="inline-block px-2 py-0.5 rounded-md text-xs font-serif font-bold border ${depthBadge}">${c.depth}</span>
             </td>
             <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">
-              ${c.name}${excludedBadge}
+              <span class="cursor-help border-b border-dotted border-amber-400/50 hover:text-amber-200 transition"
+                    onmouseenter="showCardPreview(event, ${c.id})"
+                    onmousemove="moveCardPreview(event)"
+                    onmouseleave="hideCardPreview()">${c.name}</span>${excludedBadge}
             </td>
             <td class="py-2.5 px-3 text-center font-mono font-bold text-amber-300">
               ${c.val !== null ? c.val : "-"}
@@ -1589,6 +1598,65 @@
       document.getElementById("filter-exp").value = "ALL";
       document.getElementById("filter-rule").value = "ALL";
       renderCards();
+    }
+
+    /**
+     * Anteprima immagine carta al passaggio del mouse (griglia 10x7: depth1.jpg, depth2.jpg, depth3.jpg)
+     */
+    function showCardPreview(event, cardId) {
+      const card = CARDS_DATA.find(c => c.id === cardId);
+      if (!card) return;
+      const tip = document.getElementById("card-preview-tooltip");
+      const img = document.getElementById("card-preview-img");
+      const lbl = document.getElementById("card-preview-label");
+
+      let file = "depth1.jpg";
+      let idx = card.id - 1; // 0..44 per Depth I
+      if (card.depth === "II") {
+        file = "depth2.jpg";
+        idx = card.id - 46; // 0..44 per Depth II
+      } else if (card.depth === "III") {
+        file = "depth3.jpg";
+        idx = card.id - 91; // 0..44 per Depth III
+      }
+
+      const cols = 10;
+      const rows = 7;
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+
+      const posX = (col / (cols - 1)) * 100;
+      const posY = (row / (rows - 1)) * 100;
+
+      img.style.backgroundImage = `url('${file}')`;
+      img.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
+      img.style.backgroundPosition = `${posX}% ${posY}%`;
+      lbl.textContent = `${card.name} (Depth ${card.depth})`;
+
+      tip.classList.remove("hidden");
+      moveCardPreview(event);
+    }
+
+    function moveCardPreview(event) {
+      const tip = document.getElementById("card-preview-tooltip");
+      if (tip.classList.contains("hidden")) return;
+      const offset = 18;
+      let left = event.clientX + offset;
+      let top = event.clientY + offset;
+
+      if (left + 224 > window.innerWidth) {
+        left = event.clientX - 224 - offset;
+      }
+      if (top + 312 > window.innerHeight) {
+        top = window.innerHeight - 318;
+      }
+      tip.style.left = `${Math.max(8, left)}px`;
+      tip.style.top = `${Math.max(8, top)}px`;
+    }
+
+    function hideCardPreview() {
+      const tip = document.getElementById("card-preview-tooltip");
+      if (tip) tip.classList.add("hidden");
     }
 
     function renderEquipment() {
